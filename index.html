@@ -109,6 +109,31 @@ body{background:linear-gradient(180deg,#a8dcff 0,#dff3ff 30%,#f7ecd2 62%,#e8c98f
 #startBtn{background:linear-gradient(180deg,#37b96a,#1e7a43);border:3px solid #145c31;border-radius:18px;padding:19px;font-size:22px;box-shadow:0 7px 0 #145c31,0 12px 18px rgba(30,90,50,.35);margin-top:16px}
 #startBtn:active{transform:translateY(5px);box-shadow:0 2px 0 #145c31}
 #practiceBtn{background:rgba(255,253,247,.9);border:2px solid #d9c48f;border-radius:16px;font-weight:700}
+
+/* ===== v23 ===== */
+body.playing .awning{display:none}
+body.playing .signboard{padding:4px 8px;margin-top:2px}
+body.playing .signboard h1{font-size:20px;letter-spacing:3px}
+body.playing .signboard .sub{display:none}
+.cell .bubble{width:66px;height:66px;border-radius:18px;background:linear-gradient(180deg,#fff6df,#f3dfae);border:2px solid #d9b96a;box-shadow:0 6px 10px rgba(90,60,20,.3),inset 0 -8px 0 rgba(160,110,40,.25)}
+.cell .bubble::after{content:""}
+.cell .pic{width:56px;height:56px}
+.pr{position:relative;transform:rotate(-3deg);font-size:12px;color:#7a4a00;background:linear-gradient(180deg,#ffe9a8,#ffd970);border:1.5px solid #d9a441;border-radius:4px 10px 10px 4px;padding:1px 8px 1px 12px;box-shadow:0 2px 4px rgba(90,60,20,.3)}
+.pr::before{content:"";position:absolute;left:4px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#fff8e6;border:1px solid #d9a441}
+.pr.cheap{color:#fff;background:linear-gradient(180deg,#37b96a,#1e7a43);border-color:#145c31}
+.cell.hint .bubble{box-shadow:0 0 0 4px #ff4757,0 0 18px rgba(255,71,87,.8);animation:salePulse .45s ease-in-out infinite alternate}
+.cell.needglow .bubble{box-shadow:0 0 0 4px #ffb800,0 0 16px rgba(255,184,0,.85)}
+.moneybar{height:10px;background:#f0e2bb;border-radius:99px;overflow:hidden;margin:2px 0 6px}
+.moneybar>div{height:100%;background:linear-gradient(90deg,#37b96a,#ffb800);transition:width .4s}
+.moneybar>div.over{background:linear-gradient(90deg,#ff7b54,#d33)}
+.tool{border-radius:14px;box-shadow:0 3px 0 #d9b96a}
+.tool:active{transform:translateY(2px);box-shadow:0 1px 0 #d9b96a}
+.sheet{border:3px solid #d9b96a;background:linear-gradient(180deg,#fffdf7,#fff6df)}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.statgrid div{background:#fff;border:1.5px solid #ecd28a;border-radius:12px;padding:8px 4px;font-size:13px;color:#8a6d2f;font-weight:700}
+.statgrid b{display:block;font-size:20px;color:#2b2620}
+#targetBar{font-size:13.5px}
+.pile-wrap{min-height:400px}
 </style>
 </head>
 <body>
@@ -132,6 +157,7 @@ body{background:linear-gradient(180deg,#a8dcff 0,#dff3ff 30%,#f7ecd2 62%,#e8c98f
 
   <div id="gameScreen" class="hidden">
     <div class="topbar"><span id="dateLabel"></span><span>用时 <b id="timer">0</b> 秒</span><span>买错 <b id="wrongN">0</b></span><span id="money"></span><button id="soundBtn" style="background:none;border:none;font-size:18px;padding:0">🔊</button></div>
+    <div class="moneybar"><div id="moneyFill" style="width:0"></div></div>
     <div id="custBar" style="background:linear-gradient(90deg,#fff3d6,#ffe9ec);border:1.5px solid #f0cf8a;border-radius:14px;padding:8px 12px;margin:4px 0;font-size:14px;font-weight:700"></div>
     <div style="display:flex;align-items:center;gap:8px;margin:4px 0"><div style="font-size:34px">🧑‍🌾</div><div id="bossSay" style="background:#fff;border:1.5px solid #e5dcc4;border-radius:14px;padding:6px 12px;font-size:14px;font-weight:600">新鲜的菜，照单拿，别拿错啊！</div></div>
     <div id="targetBar" style="text-align:center;font-weight:800;font-size:15px;color:#8a5a00;background:#fff8e6;border:1.5px dashed #e8c96a;border-radius:12px;padding:6px 8px;margin:4px 0"></div>
@@ -148,7 +174,7 @@ body{background:linear-gradient(180deg,#a8dcff 0,#dff3ff 30%,#f7ecd2 62%,#e8c98f
       <button class="tool" id="hintBtn">💡 提示一下<small id="hintSub">看广告</small></button>
       <button class="tool" id="addBtn">🗄️ 清暂存柜<small>看广告</small></button>
       <button class="tool" id="shuffleBtn">🫨 颠一下<small>免费颠</small></button>
-      <button class="tool" id="askBtn">🧑‍🌾 问摊主<small>看广告·显名5秒</small></button>
+      <button class="tool" id="askBtn">🧑‍🌾 问摊主<small>看广告·显名+金圈8秒</small></button>
     </div>
     <div class="card">
       <div class="basket-title">我的菜篮 <b id="basketN"></b></div>
@@ -169,19 +195,9 @@ body{background:linear-gradient(180deg,#a8dcff 0,#dff3ff 30%,#f7ecd2 62%,#e8c98f
 <div class="modal" id="endModal"><div class="sheet">
   <h2 id="endTitle"></h2>
   <div class="stats" id="endStats"></div>
-  <div id="survey">
-    <div class="q">1. 还想再来一局吗？</div>
-    <div class="opts" data-q="again"><button class="opt" data-v="yes">想</button><button class="opt" data-v="no">不想</button></div>
-    <div class="q">2. 愿意发给朋友比一比吗？</div>
-    <div class="opts" data-q="shareWill"><button class="opt" data-v="yes">愿意</button><button class="opt" data-v="no">不愿意</button></div>
-    <div class="q" id="wrongQ">3. 刚才买错，主要是因为？</div>
-    <div class="opts" data-q="wrongWhy"><button class="opt" data-v="nocheck">没核对清单</button><button class="opt" data-v="misread">看错图标</button><button class="opt" data-v="slip">手滑</button></div>
-  </div>
   <button class="primary" id="againBtn">再来一局</button>
   <button class="ghost" id="posterBtn">🖼️ 生成战绩海报</button>
   <button class="ghost" id="shareBtn">📋 复制战绩，发给朋友挑战</button>
-  <button class="ghost" id="copyDataBtn">📋 复制试玩数据，发回给邀请人</button>
-  <button class="ghost" id="exportBtn">导出试玩数据（CSV）</button>
 </div></div>
 
 <script>
@@ -241,6 +257,7 @@ let G=null,timerInt=null,adCb=null;
 const $=id=>document.getElementById(id);
 
 
+const PRICE={"西兰花":6,"胡萝卜":3,"玉米":4,"茄子":4,"番茄":5,"土豆":3,"洋葱":3,"大蒜":4,"辣椒":5,"黄瓜":4,"红薯":4,"花生":8,"板栗":10,"蘑菇":7,"牛油果":12,"柠檬":3,"苹果":6,"香蕉":5,"葡萄":12,"西瓜":15,"桃子":7,"梨":6,"菠萝":10,"芒果":9,"草莓":12,"樱桃":18,"鸡蛋":6,"牛奶":7,"面包":8,"奶酪":14};
 const CUSTOMERS=[
  {face:"👵",name:"王阿姨",rule:"只认新鲜：蔫菜🍂拿了算买错",tip:8,patience:120},
  {face:"🏋️",name:"健身教练",rule:"预算卡死：超支一分没小费",tip:10,patience:90,tight:true},
@@ -259,7 +276,7 @@ function newGame(mode){
   const cells=lv.cells.map((it,idx)=>{
     const col=idx%5,rowFromTop=Math.floor(idx/5);
     const stack=rows-1-rowFromTop;
-    const base=3+(hashSeed(it.n)%7);const wilt=pr()<0.2;const price=Math.max(0.5,Math.round(base*(0.7+pr())*(wilt?0.5:1)*2)/2);
+    const wilt=pr()<0.2;const price=Math.max(0.5,Math.round((PRICE[it.n]||5)*(0.8+pr()*0.5)*(wilt?0.5:1)*2)/2);
     return{item:it,gone:false,col:col,stack:stack,price:price,wilt:wilt,
       x:Math.min(88,Math.max(12,(col+0.5)/5*100+(pr()*8-4))),
       y:89-stack*spacing+(pr()*2-1),
@@ -278,13 +295,13 @@ function newGame(mode){
   const cust=CUSTOMERS[Math.floor(pr()*CUSTOMERS.length)];
   G={mode:mode,level:level,seed:seedStr,rows:rows,needs:lv.needs,cells:cells,cust:cust,subs:0,tip:0,comboRewarded:false,
      capacity:level===1?6:(level>=5?4:5),needTotal:lv.needTotal,basket:[],temp:[],wrong:0,spent:0,chain:(window.__chain||0),chainTip:(window.__chainTip||0),
-     budget:(()=>{let s=0;lv.needs.forEach(x=>{const ps=cells.filter(c=>c.item.n===x.item.n).map(c=>c.price).sort((a,b)=>a-b);for(let k=0;k<x.need;k++)s+=ps[k]||5});return Math.round(s*1.3*2)/2})(),wrongKinds:[],ads:0,hintUsed:false,
+     budget:(()=>{let s=0;lv.needs.forEach(x=>{const ps=cells.filter(c=>c.item.n===x.item.n).map(c=>c.price).sort((a,b)=>a-b);for(let k=0;k<x.need;k++)s+=ps[k]||5});const avg=cells.reduce((a,c)=>a+c.price,0)/cells.length;return Math.round((s+avg*Math.ceil(lv.needTotal*0.9))*1.1*2)/2})(),wrongKinds:[],ads:0,hintUsed:false,
      combo:0,maxCombo:0,startAt:null,firstClickMs:null,elapsed:0,paused:false,over:false,won:false,survey:{},shareClicked:false};
   if(cust.name==="王阿姨"){const ns=new Set(lv.needs.map(x=>x.item.n));
     cells.forEach(c=>{if(ns.has(c.item.n)&&c.wilt){c.wilt=false;c.price=Math.round(c.price*2*2)/2}})}
-  if(cust.tight)G.budget=Math.round(G.budget/1.3*1.12*2)/2;
+  if(cust.tight)G.budget=Math.round(G.budget*0.92*2)/2;
   $("custBar").innerHTML=cust.face+" 顾客【"+cust.name+"】下单："+cust.rule+" · 耐心 "+cust.patience+"秒 · 小费最高 ¥"+cust.tip;
-  $("startScreen").classList.add("hidden");$("gameScreen").classList.remove("hidden");
+  document.body.classList.add("playing");$("startScreen").classList.add("hidden");$("gameScreen").classList.remove("hidden");
   $("endModal").classList.remove("show");
   $("dateLabel").textContent=(mode==="daily"?todayStr+" 今日单":"练习局")+" · 第"+level+"关";
   $("hintSub").textContent=level===1?"免费一次":"看广告";
@@ -324,7 +341,7 @@ function auditTargets(){
       const heights=[0,1,2,3,4].map(col=>G.cells.filter(c=>!c.gone&&c.col===col).length);
       const col=heights.indexOf(Math.min(...heights));
       const stack=heights[col];
-      G.cells.push({item:x.item,gone:false,col:col,stack:stack,price:5,wilt:false,
+      G.cells.push({item:x.item,gone:false,col:col,stack:stack,price:PRICE[x.item.n]||5,wilt:false,
         x:(col+0.5)/5*100,y:89-stack*Math.min(26,84/G.rows),rot:"0deg",delay:"0s",dur:"2.6s",z:stack*5+col,jolt:true});
       alive++;restocked.push(x.item.n);
     }
@@ -345,7 +362,7 @@ function render(){
   $("leftN").textContent=leftTotal();renderTargets();
   $("clearBar").style.width=Math.round((G.needTotal-leftTotal())/G.needTotal*100)+"%";
   $("wrongN").textContent=G.wrong;
-  $("money").innerHTML="💰 <b style=\"color:"+(G.spent>G.budget?"#d33":"#1d7a3a")+"\">"+G.spent+"/"+G.budget+"</b>";
+  const left=Math.round((G.budget-G.spent)*2)/2;$("money").innerHTML="💰 已花 <b>"+G.spent+"</b>/预算 "+G.budget+" · 还剩 <b style=\"color:"+(left<0?"#d33":"#1d7a3a")+"\">¥"+left+"</b>";const mf=$("moneyFill");if(mf){mf.style.width=Math.min(100,G.spent/G.budget*100)+"%";mf.className=G.spent>G.budget?"over":""}
   const grid=$("grid");
   if(grid.children.length!==G.cells.length||grid.dataset.seed!==G.seed+G.level){
     grid.dataset.seed=G.seed+G.level;
@@ -357,6 +374,7 @@ function render(){
     const el=grid.children[idx];
     const exposed=!c.gone&&c.stack===Math.max(...G.cells.filter(o=>!o.gone&&o.col===c.col).map(o=>o.stack));
     el.className="cell"+(c.gone?" gone":"")+(c.jolt?" jolt":"")+(!G.namesShown?" noname":"")+(c.wilt?" wilt":"")+(G.saleIdx===idx?" sale":"")+(!exposed&&!c.gone?" buried":"");
+    const prEl=el.querySelector(".pr");if(prEl){const same=G.cells.filter(o=>!o.gone&&o.item.n===c.item.n);prEl.className="pr"+(same.length>1&&c.price===Math.min(...same.map(o=>o.price))?" cheap":"");prEl.textContent=(G.saleIdx===idx?"⚡":c.wilt?"🍂":"")+"¥"+c.price}
     el.style.left=c.x+"%";el.style.top=c.y+"%";el.style.zIndex=c.z;
     el.style.setProperty("--rot",c.rot);
     el.style.setProperty("--bg",FAM_BG[c.item.f]||"#eee");
@@ -453,12 +471,15 @@ $("hintBtn").onclick=()=>{
     render();
     const el=document.querySelector(`.cell[data-idx="${idx}"]`);
     if(el)el.classList.add("hint");
+    G.cells.forEach((c,i)=>{if(c.gone)return;const top=c.stack===Math.max(...G.cells.filter(o=>!o.gone&&o.col===c.col).map(o=>o.stack));
+      if(top&&G.needs.some(x=>x.item.n===c.item.n&&x.got<x.need)){const e2=document.querySelector(`.cell[data-idx="${i}"]`);if(e2)e2.classList.add("needglow")}});
+    setTimeout(()=>document.querySelectorAll(".cell.hint,.cell.needglow").forEach(e=>e.classList.remove("hint","needglow")),4000);
     setToast(buried?("「"+target.item.n+"」被压住了，先拿框出的这层"):("清单还差「"+target.item.n+"」，已框出"),"good");
-    $("hintBtn").disabled=true;
+    /* hint repeatable */
   };
-  if(G.level===1&&!G.hintUsed){G.hintUsed=true;doHint()}else showAd(doHint);
+  if(!G.hintUsed){G.hintUsed=true;doHint()}else showAd(doHint);
 };
-$("addBtn").onclick=()=>{if(!G.over)showAd(()=>{G.temp=[];render();setToast("暂存柜清空了，继续买","good")})};
+$("addBtn").onclick=()=>{if(G.over)return;if(!G.temp.length){setToast("暂存柜是空的，不用清","good");return}showAd(()=>{G.temp=[];render();setToast("暂存柜清空了，继续买","good")})};
 $("shuffleBtn").onclick=()=>{
   if(G.over)return;
   if(navigator.vibrate)navigator.vibrate(60);SFX.shuffle();
@@ -467,14 +488,23 @@ $("shuffleBtn").onclick=()=>{
     const r=rng(hashSeed("shuffle-"+Date.now()));
     const spots=shuffled(alive.map(c=>({x:c.x,y:c.y,z:c.z,col:c.col,stack:c.stack})),r);
     alive.forEach((c,k)=>{c.x=spots[k].x;c.y=spots[k].y;c.z=spots[k].z;c.col=spots[k].col;c.stack=spots[k].stack;c.jolt=true});
-    render();setToast("颠了一下，看看压在下面的","good");
-  });
+    const needSet=new Set(G.needs.filter(x=>x.got<x.need).map(x=>x.item.n));
+    let exposed=alive.some(c=>needSet.has(c.item.n)&&c.stack===Math.max(...alive.filter(o=>o.col===c.col).map(o=>o.stack)));
+    if(!exposed){const buriedNeed=alive.find(c=>needSet.has(c.item.n));
+      if(buriedNeed){const top=alive.filter(o=>o.col===buriedNeed.col).sort((a,b)=>b.stack-a.stack)[0];
+        const t={col:top.col,stack:top.stack,x:top.x,y:top.y,z:top.z};
+        top.col=buriedNeed.col;top.stack=buriedNeed.stack;top.x=buriedNeed.x;top.y=buriedNeed.y;top.z=buriedNeed.z;
+        buriedNeed.col=t.col;buriedNeed.stack=t.stack;buriedNeed.x=t.x;buriedNeed.y=t.y;buriedNeed.z=t.z}}
+    render();setToast("🫨 颠好了！清单菜露出来了，红圈优先拿","good");
+  })();
 };
 
 $("askBtn").onclick=()=>{
   if(G.over)return;
-  showAd(()=>{G.namesShown=true;SFX.hint();render();setToast("摊主：名字都给你标出来了，5秒！","good");
-    setTimeout(()=>{G.namesShown=false;render()},5000)});
+  showAd(()=>{G.namesShown=true;SFX.hint();render();
+    G.cells.forEach((c,i)=>{if(!c.gone&&G.needs.some(x=>x.item.n===c.item.n&&x.got<x.need)){const e=document.querySelector(`.cell[data-idx="${i}"]`);if(e)e.classList.add("needglow")}});
+    setToast("摊主：名字标好了，金圈就是清单菜，8秒！","good");
+    setTimeout(()=>{G.namesShown=false;render()},8000)});
 };
 $("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊":"🔇";if(soundOn)SFX.hint()};
 
@@ -521,22 +551,11 @@ function endGame(won){
   $("endTitle").textContent=won?("🎉 买齐啦！ "+"⭐".repeat(stars)+"☆".repeat(3-stars)):"🧺 篮子装满啦";
   $("endStats").innerHTML=(won?pickLine(praises):pickLine(taunts))+"<br>"+
     (won?"":"只差 <b>"+leftTotal()+"</b> 份就买齐了（进度 "+Math.round((G.needTotal-leftTotal())/G.needTotal*100)+"%）<br>")+
-    "用时 <b>"+Math.round(G.elapsed)+"</b> 秒 · 买错 <b>"+G.wrong+"</b> 次"+(G.maxCombo>=3?" · 🔥最高连对 <b>"+G.maxCombo+"</b>":"")+" · 看广告 <b>"+G.ads+"</b> 次<br>💰 花了 <b>¥"+G.spent+"</b> / 预算 ¥"+G.budget+(G.spent<=G.budget?" · 省了 ¥"+Math.round((G.budget-G.spent)*2)/2+"，会过日子！":" · 超支 ¥"+Math.round((G.spent-G.budget)*2)/2)+
+    "<div class=statgrid><div>用时<b>"+Math.round(G.elapsed)+" 秒</b></div><div>买错<b>"+G.wrong+" 次</b></div><div>花费<b>¥"+G.spent+"</b></div><div>预算<b>¥"+G.budget+"</b></div></div>"+(G.maxCombo>=3?"🔥最高连对 <b>"+G.maxCombo+"</b> · ":"")+"看广告 <b>"+G.ads+"</b> 次<br>💰 "+(G.spent<=G.budget?" · 省了 ¥"+Math.round((G.budget-G.spent)*2)/2+"，会过日子！":" · 超支 ¥"+Math.round((G.spent-G.budget)*2)/2)+
     (won&&G.wrong===0?"<br>🏆 完美照单，一样没买错":"")+(won?"<br>"+G.cust.face+" "+G.cust.name+"小费 <b>¥"+G.tip+"</b>"+(G.subs?" · 替代品抵单 "+G.subs+" 份":"")+"<br>🏪 摊位累计 ⭐"+G.stallStars+"（"+(G.stallStars>=30?"金招牌摊":G.stallStars>=15?"红棚摊":G.stallStars>=5?"绿棚摊":"露天摊")+"，攒星升级摊位）":"")+(won?"<br>🏅 称号：<b>"+(stars===3&&G.tip>0?"菜市场之光":stars===3?"照单行家":stars===2?"会过日子":"买菜新手")+"</b> · 连单 <b>"+G.chain+"</b> 位顾客 · 累计小费 ¥"+G.chainTip:"")+collectLine;
-  $("wrongQ").style.display=G.wrong>0?"":"none";
-  document.querySelector('[data-q="wrongWhy"]').style.display=G.wrong>0?"flex":"none";
-  document.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel"));
   $("againBtn").textContent=won?"👉 接下一位顾客（连单）":"看广告续买（清暂存柜）";
   $("endModal").classList.add("show");
 }
-document.querySelectorAll(".opts").forEach(box=>{
-  box.querySelectorAll(".opt").forEach(btn=>btn.onclick=()=>{
-    box.querySelectorAll(".opt").forEach(b=>b.classList.remove("sel"));
-    btn.classList.add("sel");
-    G.survey[box.dataset.q]=btn.dataset.v;
-    saveRecord(true);
-  });
-});
 $("againBtn").onclick=()=>{
   if(!G.won&&!G.rescued){
     G.rescued=true;$("endModal").classList.remove("show");
@@ -584,21 +603,6 @@ function saveRecord(update){
   if(update&&all.length)all[all.length-1]=rec;else all.push(rec);
   localStorage.setItem("zhaodan_records",JSON.stringify(all));
 }
-$("copyDataBtn").onclick=async()=>{
-  let all=[];try{all=JSON.parse(localStorage.getItem("zhaodan_records")||"[]")}catch(e){}
-  const txt="照单买菜试玩数据："+JSON.stringify(all);
-  try{await navigator.clipboard.writeText(txt);$("copyDataBtn").textContent="✓ 已复制，粘贴发回给邀请人"}
-  catch(e){prompt("复制这段发回给邀请人：",txt)}
-};
-$("exportBtn").onclick=()=>{
-  let all=[];try{all=JSON.parse(localStorage.getItem("zhaodan_records")||"[]")}catch(e){}
-  if(!all.length){alert("还没有试玩记录");return}
-  const cols=Object.keys(all[0]);
-  const csv=cols.join(",")+"\n"+all.map(r=>cols.map(c=>`"${String(r[c]??"").replace(/"/g,'""')}"`).join(",")).join("\n");
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
-  a.download="照单买菜试玩数据.csv";a.click();
-};
 function playedDailyToday(){try{return JSON.parse(localStorage.getItem("zhaodan_records")||"[]").some(r=>r.mode==="daily"&&String(r.ts||"").slice(0,10)===new Date().toLocaleDateString("sv-SE"))}catch(e){return false}}
 if(playedDailyToday())$("startBtn").textContent="🎲 随机新单（今日单已打过）";
 $("startBtn").onclick=()=>newGame(playedDailyToday()?"practice":"daily");
