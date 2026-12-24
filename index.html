@@ -57,7 +57,7 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
 .cell.wilt .bubble{filter:grayscale(.55) brightness(.92)}
 .cell.hint .bubble{box-shadow:0 0 0 4px rgba(231,76,60,.75),0 5px 10px rgba(90,60,20,.28)}
 @keyframes wiggle{0%,100%{transform:rotate(var(--rot))}50%{transform:rotate(calc(var(--rot) + 1.6deg))}}
-.tools{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin:10px 0}
+.tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
 .tool{padding:11px 2px;font-size:14px;font-weight:700;background:#fdf3d8;border:1.5px solid #ecd28a;color:#7a5c00}
 .tool:disabled{opacity:.45}
 .tool small{display:block;font-size:11px;font-weight:400;color:#a8894a}
@@ -285,7 +285,6 @@ body.playing .signboard .sub{display:none}
       <button class="tool" id="hintBtn">💡 提示一下<small id="hintSub">看广告</small></button>
       <button class="tool" id="addBtn">🗄️ 清暂存柜<small>看广告</small></button>
       <button class="tool" id="shuffleBtn">🫨 颠一下<small>免费1次</small></button>
-      <button class="tool" id="askBtn">🧑‍🌾 问摊主<small>看广告·显名+金圈8秒</small></button>
     </div>
     <div class="card" id="basketCard">
       <div class="basket-title">我的菜篮 <b id="basketN"></b></div>
@@ -618,13 +617,6 @@ $("shuffleBtn").onclick=()=>{
   }
 };
 
-$("askBtn").onclick=()=>{
-  if(G.over)return;
-  showAd(()=>{G.namesShown=true;SFX.hint();render();
-    G.cells.forEach((c,i)=>{if(!c.gone&&G.needs.some(x=>x.item.n===c.item.n&&x.got<x.need)){const e=document.querySelector(`.cell[data-idx="${i}"]`);if(e)e.classList.add("needglow")}});
-    setToast("摊主：名字标好了，金圈就是清单菜，8秒！","good");
-    setTimeout(()=>{G.namesShown=false;render()},8000)});
-};
 $("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊":"🔇";if(soundOn)SFX.hint()};
 
 const BOSS_GOOD=["眼光毒！这棵最新鲜","会挑！","这价拿得值","手真稳"];
