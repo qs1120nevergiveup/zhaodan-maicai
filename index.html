@@ -178,6 +178,7 @@ body{background:linear-gradient(180deg,#a8dcff 0,#dff3ff 30%,#f7ecd2 62%,#e8c98f
     <div class="opts" data-q="wrongWhy"><button class="opt" data-v="nocheck">没核对清单</button><button class="opt" data-v="misread">看错图标</button><button class="opt" data-v="slip">手滑</button></div>
   </div>
   <button class="primary" id="againBtn">再来一局</button>
+  <button class="ghost" id="posterBtn">🖼️ 生成战绩海报</button>
   <button class="ghost" id="shareBtn">📋 复制战绩，发给朋友挑战</button>
   <button class="ghost" id="copyDataBtn">📋 复制试玩数据，发回给邀请人</button>
   <button class="ghost" id="exportBtn">导出试玩数据（CSV）</button>
@@ -204,9 +205,9 @@ function shuffled(arr,r){const a=arr.slice();for(let k=a.length-1;k>0;k--){const
 const CONFUSE={"番茄":["苹果","草莓","桃子"],"苹果":["番茄","桃子","梨"],"土豆":["红薯","板栗","鸡蛋"],"红薯":["土豆","胡萝卜"],"鸡蛋":["土豆","柠檬","板栗"],"柠檬":["鸡蛋","芒果","梨"],"桃子":["苹果","芒果"],"芒果":["桃子","柠檬"],"草莓":["樱桃","番茄"],"樱桃":["草莓","葡萄"],"葡萄":["樱桃"],"西瓜":["菠萝"],"菠萝":["玉米","西瓜"],"玉米":["菠萝","香蕉"],"香蕉":["玉米","柠檬"],"西兰花":["黄瓜"],"黄瓜":["西兰花","茄子"],"茄子":["葡萄","牛油果"],"牛油果":["茄子","梨"],"梨":["柠檬","苹果"],"胡萝卜":["辣椒","红薯"],"辣椒":["胡萝卜","草莓"],"洋葱":["大蒜","蘑菇"],"大蒜":["洋葱","蘑菇"],"蘑菇":["洋葱","板栗"],"板栗":["土豆","蘑菇"],"花生":["板栗"],"牛奶":["奶酪"],"奶酪":["牛奶","柠檬"],"面包":["土豆","板栗"]};
 function genLevel(seedStr,level){
   const r=rng(hashSeed(seedStr+"|"+level));
-  const kinds=level===1?4:(level===2?5:6);
-  const gridN=level===1?18:(level===2?20:22);
-  const slack=level===1?4:(level===2?3:2);
+  const kinds=[0,4,5,6,7,7][level]||6;
+  const gridN=[0,18,20,22,24,26][level]||22;
+  const slack=[0,4,3,2,2,1][level]||2;
   const pool=shuffled(ITEMS,r);
   const needs=pool.slice(0,kinds).map(it=>({item:it,need:(r()<0.45?2:1),got:0}));
   const needTotal=needs.reduce((s,x)=>s+x.need,0);
@@ -249,7 +250,7 @@ const CUSTOMERS=[
 ];
 const SUBS={"土豆":"红薯","红薯":"土豆","柠檬":"橙子","番茄":"草莓","草莓":"番茄","牛奶":"奶酪","奶酪":"牛奶","苹果":"梨","梨":"苹果","西兰花":"黄瓜","黄瓜":"西兰花","洋葱":"大蒜","大蒜":"洋葱"};
 function newGame(mode){
-  const level=mode==="daily"?1:((G&&G.mode==="practice")?Math.min(3,G.level+ (G.won?1:0)):1);
+  const level=mode==="daily"?[1,1,2,1,2,3,2][new Date().getDay()]:((G&&G.mode==="practice")?Math.min(5,G.level+(G.won?1:0)):1);
   const seedStr=mode==="daily"?todayStr:("practice-"+Date.now());
   const lv=genLevel(seedStr,level);
   const pr=rng(hashSeed(seedStr+"|pile|"+level));
@@ -276,7 +277,7 @@ function newGame(mode){
       buriedNeed.col=t.col;buriedNeed.stack=t.stack;buriedNeed.x=t.x;buriedNeed.y=t.y;buriedNeed.z=t.z;exposedNeeds++}}})();
   const cust=CUSTOMERS[Math.floor(pr()*CUSTOMERS.length)];
   G={mode:mode,level:level,seed:seedStr,rows:rows,needs:lv.needs,cells:cells,cust:cust,subs:0,tip:0,comboRewarded:false,
-     capacity:level===1?6:5,needTotal:lv.needTotal,basket:[],temp:[],wrong:0,spent:0,chain:(window.__chain||0),chainTip:(window.__chainTip||0),
+     capacity:level===1?6:(level>=5?4:5),needTotal:lv.needTotal,basket:[],temp:[],wrong:0,spent:0,chain:(window.__chain||0),chainTip:(window.__chainTip||0),
      budget:(()=>{let s=0;lv.needs.forEach(x=>{const ps=cells.filter(c=>c.item.n===x.item.n).map(c=>c.price).sort((a,b)=>a-b);for(let k=0;k<x.need;k++)s+=ps[k]||5});return Math.round(s*1.3*2)/2})(),wrongKinds:[],ads:0,hintUsed:false,
      combo:0,maxCombo:0,startAt:null,firstClickMs:null,elapsed:0,paused:false,over:false,won:false,survey:{},shareClicked:false};
   if(cust.name==="王阿姨"){const ns=new Set(lv.needs.map(x=>x.item.n));
@@ -512,11 +513,11 @@ function endGame(won){
     if(!col.includes(todayStr+" "+badge)){col.push(todayStr+" "+badge);localStorage.setItem("zhaodan-collection",JSON.stringify(col))}
     collectLine="<br>🎁 今日限定「"+badge+"」已收入菜篮图鉴（共 "+col.length+" 款）";
   }
-  const stars=won?((G.wrong===0&&G.elapsed<65&&G.spent<=G.budget)?3:((G.wrong<=2&&G.spent<=G.budget*1.15)?2:1)):0;
+  G.stars=0;const stars=won?((G.wrong===0&&G.elapsed<65&&G.spent<=G.budget)?3:((G.wrong<=2&&G.spent<=G.budget*1.15)?2:1)):0;
   if(won){window.__chain=(window.__chain||0)+1;G.chain=window.__chain;let tip=G.cust.tip;if(G.elapsed>G.cust.patience)tip=0;else if(G.cust.fast&&G.elapsed<=90)tip*=2;
     if(G.cust.tight&&G.spent>G.budget)tip=0;if(G.cust.strict&&G.wrong>0)tip=0;G.tip=tip;window.__chainTip=(window.__chainTip||0)+tip;G.chainTip=window.__chainTip;
     let meta={stars:0};try{meta=JSON.parse(localStorage.getItem("zhaodan-stall")||"{\"stars\":0}")}catch(e){}
-    meta.stars+=stars;localStorage.setItem("zhaodan-stall",JSON.stringify(meta));G.stallStars=meta.stars}
+    meta.stars+=stars;localStorage.setItem("zhaodan-stall",JSON.stringify(meta));G.stars=stars;G.stallStars=meta.stars}
   $("endTitle").textContent=won?("🎉 买齐啦！ "+"⭐".repeat(stars)+"☆".repeat(3-stars)):"🧺 篮子装满啦";
   $("endStats").innerHTML=(won?pickLine(praises):pickLine(taunts))+"<br>"+
     (won?"":"只差 <b>"+leftTotal()+"</b> 份就买齐了（进度 "+Math.round((G.needTotal-leftTotal())/G.needTotal*100)+"%）<br>")+
@@ -544,6 +545,28 @@ $("againBtn").onclick=()=>{
       timerInt=setInterval(()=>{if(!G.paused&&!G.over){G.elapsed=(Date.now()-G.startAt)/1000;$("timer").textContent=Math.floor(G.elapsed)}},200);
       setToast("暂存柜清了，继续买","good")});
   }else newGame("practice");
+};
+
+$("posterBtn").onclick=()=>{
+  const cv=document.createElement("canvas");cv.width=750;cv.height=1000;const c=cv.getContext("2d");
+  const sky=c.createLinearGradient(0,0,0,1000);sky.addColorStop(0,"#aee3ff");sky.addColorStop(.55,"#e8f9e0");sky.addColorStop(1,"#f7e8c8");
+  c.fillStyle=sky;c.fillRect(0,0,750,1000);
+  for(let i=0;i<10;i++){c.fillStyle=i%2?"#ffffff":"#2e9e5b";c.beginPath();c.arc(37.5+i*75,0,75,0,Math.PI);c.fill()}
+  c.fillStyle="#6b4226";c.fillRect(75,110,600,110);c.strokeStyle="#d9a441";c.lineWidth=6;c.strokeRect(85,120,580,90);
+  c.fillStyle="#ffd873";c.font="bold 64px sans-serif";c.textAlign="center";c.fillText("🧺 照单买菜",375,190);
+  c.fillStyle="#fff";c.globalAlpha=.92;c.fillRect(60,260,630,560);c.globalAlpha=1;
+  c.fillStyle="#333";c.font="bold 44px sans-serif";
+  c.fillText(G.won?"🎉 买齐啦！":"😅 差一点点",375,340);
+  c.font="40px sans-serif";c.fillText("⭐".repeat(G.stars||0)+"☆".repeat(3-(G.stars||0)),375,410);
+  c.font="34px sans-serif";c.fillStyle="#555";
+  const lines=["用时 "+Math.floor(G.elapsed)+" 秒 · 买错 "+G.wrong+" 次","花费 ¥"+G.spent.toFixed(1)+" / 预算 ¥"+G.budget.toFixed(1),
+    G.cust.face+" "+G.cust.name+" · 小费 ¥"+(G.tip||0),"连单 "+(G.chain||0)+" 位顾客 · 累计小费 ¥"+(G.chainTip||0)];
+  lines.forEach((t,i)=>c.fillText(t,375,480+i*56));
+  c.font="30px sans-serif";c.fillStyle="#2e9e5b";c.fillText("只有最上面一层能拿，你能买齐吗？",375,760);
+  c.fillStyle="#8a6d3b";c.fillRect(0,880,750,120);
+  c.fillStyle="#fff";c.font="bold 36px sans-serif";c.fillText("🥬 新鲜菜摊 🍅",375,950);
+  const a=document.createElement("a");a.download="照单买菜战绩.png";a.href=cv.toDataURL("image/png");a.click();
+  $("posterBtn").textContent="✓ 海报已生成，去相册发朋友圈";
 };
 $("shareBtn").onclick=async()=>{
   G.shareClicked=true;saveRecord(true);
