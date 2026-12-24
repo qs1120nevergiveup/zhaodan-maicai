@@ -186,8 +186,8 @@ function newGame(mode){
   const cells=lv.cells.map((it,idx)=>{
     const col=idx%5,row=Math.floor(idx/5);
     return{item:it,gone:false,
-      x:(col+0.5)/5*100+(pr()*10-5),
-      y:(row+0.5)/rows*100+(pr()*8-4),
+      x:Math.min(88,Math.max(12,(col+0.5)/5*100+(pr()*8-4))),
+      y:Math.min(90,Math.max(10,(row+0.5)/rows*100+(pr()*6-3))),
       rot:(pr()*14-7).toFixed(1)+"deg",
       delay:(-pr()*2.6).toFixed(2)+"s",
       dur:(2.2+pr()*1.1).toFixed(2)+"s",
