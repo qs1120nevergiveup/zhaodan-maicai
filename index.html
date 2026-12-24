@@ -245,6 +245,16 @@ body.playing .signboard .sub{display:none}
   .slot{width:27px;height:27px;font-size:16px;border-radius:7px;flex:none}
   .temp{margin-top:0;flex-wrap:nowrap}
 }
+
+/* v31 结算紧凑+收银台 */
+.sheet{max-height:94dvh;display:flex;flex-direction:column}
+.sheet .stats{overflow-y:auto}
+.cashier{background:#2b2620;color:#ffd873;border-radius:12px;padding:10px;margin:10px 0 2px;font-size:16px;font-weight:800}
+.cashier b{font-size:22px;color:#fff}
+.glory{padding:14px 12px 10px}
+.glory .trophy{font-size:40px}
+#againBtn{flex:none}
+.btnrow{flex:none}
 </style>
 </head>
 <body>
@@ -666,11 +676,11 @@ function endGame(won){
   const tierCls=!won?"fail":stars===3?"gold":stars===2?"silver":"bronze";
   const tierName=!won?"差一点点":stars===3?"👑 菜市场之光":stars===2?"🏅 照单行家":"🧺 买菜新手";
   const nextCust=CUSTOMERS[Math.floor(Math.random()*CUSTOMERS.length)];
-  $("endTitle").innerHTML="<div class=\"glory "+tierCls+"\"><div class=trophy>"+(!won?"🧺":stars===3?"🏆":stars===2?"🥈":"🥉")+"</div><h2>"+(won?"买齐啦！":"篮子装满啦")+" "+"⭐".repeat(stars)+"☆".repeat(3-stars)+"</h2><div class=tier>"+tierName+"</div>"+(won?"<div class=beat>🔥 战胜全国 "+beatPct()+"% 的买菜人</div>":"")+"</div>";
+  $("endTitle").innerHTML="<div class=\"glory "+tierCls+"\"><div class=trophy>"+(!won?"🧺":stars===3?"🏆":stars===2?"🥈":"🥉")+"</div><h2>"+(won?"买齐啦！":"篮子装满啦")+" "+"⭐".repeat(stars)+"☆".repeat(3-stars)+"</h2><div class=tier>"+tierName+"</div>"+"</div>";
   $("endStats").innerHTML=(won?pickLine(praises):pickLine(taunts))+(won?"<div class=next-hook>👉 下一位顾客 "+nextCust.face+" "+nextCust.name+" 已在排队 · 小费最高 ¥"+nextCust.tip+" · 连单 "+G.chain+" 位别断！</div>":"")+
     (won?"":"只差 <b>"+leftTotal()+"</b> 份就买齐了（进度 "+Math.round((G.needTotal-leftTotal())/G.needTotal*100)+"%）<br>")+
     "<div class=statgrid><div>用时<b>"+Math.round(G.elapsed)+" 秒</b></div><div>买错<b>"+G.wrong+" 次</b></div><div>花费<b>¥"+G.spent+"</b></div><div>预算<b>¥"+G.budget+"</b></div></div>"+(G.maxCombo>=3?"🔥最高连对 <b>"+G.maxCombo+"</b> · ":"")+"看广告 <b>"+G.ads+"</b> 次<br>💰 "+(G.spent<=G.budget?" · 省了 ¥"+Math.round((G.budget-G.spent)*2)/2+"，会过日子！":" · 超支 ¥"+Math.round((G.spent-G.budget)*2)/2)+
-    (won&&G.wrong===0?"<br>🏆 完美照单，一样没买错":"")+(won?"<br>"+G.cust.face+" "+G.cust.name+"小费 <b>¥"+G.tip+"</b>"+(G.subs?" · 替代品抵单 "+G.subs+" 份":"")+"<br>🏪 摊位累计 ⭐"+G.stallStars+"（"+(G.stallStars>=30?"金招牌摊":G.stallStars>=15?"红棚摊":G.stallStars>=5?"绿棚摊":"露天摊")+"，攒星升级摊位）":"")+(won?"<br>🏅 称号：<b>"+(stars===3&&G.tip>0?"菜市场之光":stars===3?"照单行家":stars===2?"会过日子":"买菜新手")+"</b> · 连单 <b>"+G.chain+"</b> 位顾客 · 累计小费 ¥"+G.chainTip:"")+collectLine;
+    (won&&G.wrong===0?"<br>🏆 完美照单，一样没买错":"")+(won?"<br>"+G.cust.face+" "+G.cust.name+"小费 <b>¥"+G.tip+"</b>"+(G.subs?" · 替代品抵单 "+G.subs+" 份":"")+"<br>🏪 摊位累计 ⭐"+G.stallStars+"（"+(G.stallStars>=30?"金招牌摊":G.stallStars>=15?"红棚摊":G.stallStars>=5?"绿棚摊":"露天摊")+"，攒星升级摊位）":"")+(won?"<br>🏅 称号：<b>"+(stars===3&&G.tip>0?"菜市场之光":stars===3?"照单行家":stars===2?"会过日子":"买菜新手")+"</b> · 连单 <b>"+G.chain+"</b> 位顾客 · 累计小费 ¥"+G.chainTip:"")+(won?(()=>{const net=Math.round((G.tip+G.budget-G.spent)*2)/2;return "<div class=cashier>🧾 收银台：小费 ¥"+G.tip+(G.spent<=G.budget?" ＋省下 ¥"+Math.round((G.budget-G.spent)*2)/2:" －超支 ¥"+Math.round((G.spent-G.budget)*2)/2)+" ＝ 本单净"+(net>=0?"赚":"亏")+" <b>¥"+Math.abs(net)+"</b></div>"})():"")+collectLine;
   $("againBtn").textContent=won?"👉 接下一位顾客（连单）":"看广告续买（清暂存柜）";
   $("endModal").classList.add("show");
 }
@@ -694,7 +704,7 @@ $("posterBtn").onclick=()=>{
   c.fillText(G.won?"买齐啦！":"差一点点",375,340);c.shadowBlur=0;
   c.font="54px sans-serif";c.fillText("⭐".repeat(G.stars||0)+"☆".repeat(3-(G.stars||0)),375,420);
   c.fillStyle="rgba(255,255,255,.94)";c.beginPath();c.roundRect(60,460,630,380,28);c.fill();
-  c.fillStyle="#d35400";c.font="bold 58px sans-serif";c.fillText("战胜全国 "+beatPct()+"%",375,555);
+  const net=Math.round(((G.tip||0)+G.budget-G.spent)*2)/2;c.fillStyle=net>=0?"#1e7a43":"#d35400";c.font="bold 58px sans-serif";c.fillText("本单净"+(net>=0?"赚":"亏")+" ¥"+Math.abs(net),375,555);
   c.fillStyle="#555";c.font="36px sans-serif";
   ["用时 "+Math.floor(G.elapsed)+" 秒 · 买错 "+G.wrong+" 次","花费 ¥"+G.spent.toFixed(1)+" / 预算 ¥"+G.budget.toFixed(1),
    G.cust.face+" "+G.cust.name+" · 小费 ¥"+(G.tip||0),"连单 "+(G.chain||0)+" 位顾客"].forEach((t,i)=>c.fillText(t,375,630+i*54));
@@ -707,7 +717,7 @@ $("posterBtn").onclick=()=>{
 $("shareBtn").onclick=async()=>{
   G.shareClicked=true;saveRecord(true);
   const grid=G.basket.map((b,i)=>(b.wrong?"🟥":"🟩")+((i+1)%5===0?"\n":"")).join("");
-  const txt=`🧺照单买菜 ${todayStr} ${G.won?"买齐啦":"差"+leftTotal()+"份"} · ${Math.round(G.elapsed)}秒 · 买错${G.wrong}次${G.won?" · 战胜全国"+beatPct()+"%":""}\n${grid}\n挑战码 ${challengeCode()}：同一张清单，报码来战，赢了截图回我！`;
+  const txt=`🧺照单买菜 ${todayStr} ${G.won?"买齐啦":"差"+leftTotal()+"份"} · ${Math.round(G.elapsed)}秒 · 买错${G.wrong}次\n${grid}\n挑战码 ${challengeCode()}：同一张清单，报码来战，赢了截图回我！`;
   try{await navigator.clipboard.writeText(txt);$("shareBtn").textContent="✓ 已复制，去微信粘贴给朋友"}
   catch(e){prompt("复制这段发给朋友：",txt)}
 };
