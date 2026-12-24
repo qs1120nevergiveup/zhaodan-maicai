@@ -28,7 +28,7 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
 .need .cnt{font-size:12px;color:#a8894a}
 .need.done{background:#e2f3e7;border-color:#2e9e5b;color:#1e7a43;transform:scale(.96)}
 .need.done .cnt{color:#1e7a43}
-.pile-wrap{flex:1;background:radial-gradient(ellipse at 50% 30%,#fffdf4,#f7ecd2 75%);border:1.5px solid #e5dcc4;border-radius:16px;position:relative;overflow:hidden;min-height:440px;box-shadow:inset 0 -14px 24px rgba(180,140,60,.14)}
+.pile-wrap{flex:1;background:linear-gradient(180deg,#bfe3ff 0,#e8f7d9 34%,#f7ecd2 35%,#e8c98f 100%);border:1.5px solid #e5dcc4;border-radius:16px;position:relative;overflow:hidden;min-height:440px;box-shadow:inset 0 -14px 24px rgba(180,140,60,.14)}
 .pile{position:absolute;inset:0}
 .cell{position:absolute;width:74px;height:84px;margin:-42px 0 0 -37px;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;animation:wiggle 2.6s ease-in-out infinite;transition:top .6s cubic-bezier(.3,1.45,.55,1),left .6s cubic-bezier(.3,1.2,.55,1)}
 .cell.jolt{animation:jolt .5s ease-in-out}
@@ -46,6 +46,9 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
 .cell.noname .nm{display:none}
 .pr{font-size:11px;font-weight:800;color:#b3540a;background:#fff3d6;border:1px solid #f0cf8a;border-radius:99px;padding:0 6px;margin-top:1px}
 .pr.cheap{color:#1d7a3a;background:#dcf7e3;border-color:#8fd6a4}
+.cell.sale .bubble{outline:3px solid #ff4757;animation:salePulse .5s ease-in-out infinite alternate}
+@keyframes salePulse{from{transform:scale(1)}to{transform:scale(1.12)}}
+.cell.wilt .bubble{filter:grayscale(.55) brightness(.92)}
 .cell.hint .bubble{box-shadow:0 0 0 4px rgba(231,76,60,.75),0 5px 10px rgba(90,60,20,.28)}
 @keyframes wiggle{0%,100%{transform:rotate(var(--rot))}50%{transform:rotate(calc(var(--rot) + 1.6deg))}}
 .tools{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin:10px 0}
@@ -90,6 +93,7 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
 
   <div id="gameScreen" class="hidden">
     <div class="topbar"><span id="dateLabel"></span><span>用时 <b id="timer">0</b> 秒</span><span>买错 <b id="wrongN">0</b></span><span id="money"></span><button id="soundBtn" style="background:none;border:none;font-size:18px;padding:0">🔊</button></div>
+    <div style="display:flex;align-items:center;gap:8px;margin:4px 0"><div style="font-size:34px">🧑‍🌾</div><div id="bossSay" style="background:#fff;border:1.5px solid #e5dcc4;border-radius:14px;padding:6px 12px;font-size:14px;font-weight:600">新鲜的菜，照单拿，别拿错啊！</div></div>
     <div class="toast" id="toast"></div>
     <div class="main">
       <aside class="side">
@@ -202,8 +206,8 @@ function newGame(mode){
   const cells=lv.cells.map((it,idx)=>{
     const col=idx%5,rowFromTop=Math.floor(idx/5);
     const stack=rows-1-rowFromTop;
-    const base=3+(hashSeed(it.n)%7);const price=Math.round(base*(0.7+pr())*2)/2;
-    return{item:it,gone:false,col:col,stack:stack,price:price,
+    const base=3+(hashSeed(it.n)%7);const wilt=pr()<0.2;const price=Math.max(0.5,Math.round(base*(0.7+pr())*(wilt?0.5:1)*2)/2);
+    return{item:it,gone:false,col:col,stack:stack,price:price,wilt:wilt,
       x:Math.min(88,Math.max(12,(col+0.5)/5*100+(pr()*8-4))),
       y:89-stack*spacing+(pr()*2-1),
       rot:(pr()*14-7).toFixed(1)+"deg",
@@ -256,12 +260,12 @@ function render(){
   if(grid.children.length!==G.cells.length||grid.dataset.seed!==G.seed+G.level){
     grid.dataset.seed=G.seed+G.level;
     grid.innerHTML=G.cells.map((c,idx)=>
-      `<button class="cell" data-idx="${idx}"><span class="bubble">${iconHTML(c.item,"pic")}</span><span class="nm">${c.item.n}</span><span class="pr">¥${c.price}</span></button>`).join("");
+      `<button class="cell" data-idx="${idx}"><span class="bubble">${iconHTML(c.item,"pic")}</span><span class="nm">${c.item.n}</span><span class="pr">${c.wilt?"🍂":""}¥${c.price}</span></button>`).join("");
     grid.querySelectorAll(".cell").forEach(el=>el.onclick=()=>pick(+el.dataset.idx));
   }
   G.cells.forEach((c,idx)=>{
     const el=grid.children[idx];
-    el.className="cell"+(c.gone?" gone":"")+(c.jolt?" jolt":"")+(!G.namesShown?" noname":"");
+    el.className="cell"+(c.gone?" gone":"")+(c.jolt?" jolt":"")+(!G.namesShown?" noname":"")+(c.wilt?" wilt":"")+(G.saleIdx===idx?" sale":"");
     el.style.left=c.x+"%";el.style.top=c.y+"%";el.style.zIndex=c.z;
     el.style.setProperty("--rot",c.rot);
     el.style.setProperty("--bg",FAM_BG[c.item.f]||"#eee");
@@ -310,10 +314,10 @@ function pick(idx){
   if(need){
     need.got++;G.basket.push({item:c.item,wrong:false});
     G.combo=(G.combo||0)+1;G.maxCombo=Math.max(G.maxCombo||0,G.combo);
-    if(navigator.vibrate)navigator.vibrate(15);SFX.good(G.combo);
+    if(navigator.vibrate)navigator.vibrate(15);SFX.good(G.combo);bossReact("good");
     setToast(c.item.n+" 买对了 ✓"+(G.combo>=3?" 🔥连对"+G.combo:""),"good");
   }else{
-    G.combo=0;if(navigator.vibrate)navigator.vibrate([40,40,40]);SFX.bad();
+    G.combo=0;if(navigator.vibrate)navigator.vibrate([40,40,40]);SFX.bad();bossReact("bad");
     const onList=G.needs.some(x=>x.item.n===c.item.n);
     const sameFam=G.needs.some(x=>x.item.f===c.item.f);
     G.wrongKinds.push(onList?"overbuy":(sameFam?"same_family":"unrelated"));
@@ -366,8 +370,27 @@ $("askBtn").onclick=()=>{
     setTimeout(()=>{G.namesShown=false;render()},5000)});
 };
 $("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊":"🔇";if(soundOn)SFX.hint()};
+
+const BOSS_GOOD=["眼光毒！这棵最新鲜","会挑！","这价拿得值","手真稳"];
+const BOSS_BAD=["哎哟，那不是单子上的！","拿错啦，退不了啊","看清楚再下手嘛"];
+function bossReact(k){const el=$("bossSay");if(!el)return;
+  if(k==="good"&&G.combo>=3)el.textContent="🔥 连对"+G.combo+"！你这是进货来了";
+  else if(k==="good")el.textContent=BOSS_GOOD[Math.floor(Math.random()*BOSS_GOOD.length)];
+  else el.textContent=BOSS_BAD[Math.floor(Math.random()*BOSS_BAD.length)];}
+setInterval(()=>{if(!G||G.over||G.paused)return;
+  const alive=G.cells.map((c,i)=>c.gone?-1:i).filter(i=>i>=0);
+  if(!alive.length)return;
+  G.saleIdx=alive[Math.floor(Math.random()*alive.length)];
+  const c=G.cells[G.saleIdx];c.price=Math.max(0.5,Math.round(c.price*0.5*2)/2);
+  $("bossSay").textContent="⚡ 限时特价！有一样菜半价，手快有手慢无！";
+  const grid=$("grid");if(grid.children[G.saleIdx])grid.children[G.saleIdx].querySelector(".pr").textContent="⚡¥"+c.price;
+  render();setTimeout(()=>{G.saleIdx=-1;render()},5000);
+},18000);
 function endGame(won){
-  document.querySelectorAll(".fly-ghost").forEach(g=>g.remove());
+  if(won){for(let k=0;k<40;k++){const s=document.createElement("div");s.textContent=["🎉","🥬","🍅","⭐"][k%4];
+    s.style.cssText="position:fixed;top:-40px;left:"+(Math.random()*100)+"vw;font-size:"+(18+Math.random()*18)+"px;z-index:300;pointer-events:none;transition:all "+(1.2+Math.random())+"s ease-in";
+    document.body.appendChild(s);requestAnimationFrame(()=>{s.style.top="110vh";s.style.transform="rotate("+(Math.random()*540-270)+"deg)"});
+    setTimeout(()=>s.remove(),2600)}}
   if(won)SFX.win();else SFX.lose();
   G.over=true;G.won=won;clearInterval(timerInt);
   G.elapsed=(Date.now()-G.startAt)/1000;
