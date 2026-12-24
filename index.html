@@ -92,6 +92,7 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
     <div class="main">
       <aside class="side">
         <div class="list-title" id="listTitle">今日清单<br>还差 <b id="leftN"></b> 份</div>
+        <div style="height:8px;background:#f0e2bb;border-radius:99px;overflow:hidden;margin-bottom:8px"><div id="clearBar" style="height:100%;width:0;background:linear-gradient(90deg,#7ed957,#2e9e5b);transition:width .4s"></div></div>
         <div class="list" id="needList"></div>
       </aside>
       <section class="pile-wrap"><div class="pile" id="grid"></div></section>
@@ -244,6 +245,7 @@ function render(){
   $("needList").innerHTML=G.needs.map(x=>
     `<span class="need ${x.got>=x.need?"done":""}">${iconHTML(x.item,"pic")}${x.item.n}<span class="cnt">${x.got}/${x.need}${x.got>=x.need?" ✓ 买齐":""}</span></span>`).join("");
   $("leftN").textContent=leftTotal();
+  $("clearBar").style.width=Math.round((G.needTotal-leftTotal())/G.needTotal*100)+"%";
   $("wrongN").textContent=G.wrong;
   const grid=$("grid");
   if(grid.children.length!==G.cells.length||grid.dataset.seed!==G.seed+G.level){
@@ -314,6 +316,7 @@ function pick(idx){
     setToast(onList?("清单上"+c.item.n+"已经买够了，占了一格"):("清单上没有「"+c.item.n+"」，占了一格"),"bad");
   }
   render();
+  if(G.capacity-G.basket.length===1&&leftTotal()>1)setToast("⚠️ 篮子只剩 1 格了，想清楚再拿","bad");
   if(leftTotal()===0)return endGame(true);
   if(G.basket.length>=G.capacity)return endGame(false);
 }
@@ -415,7 +418,8 @@ $("againBtn").onclick=()=>{
 };
 $("shareBtn").onclick=async()=>{
   G.shareClicked=true;saveRecord(true);
-  const txt=`🧺照单买菜 ${todayStr}：${G.won?"买齐啦":"差"+leftTotal()+"份"}，用时${Math.round(G.elapsed)}秒，买错${G.wrong}次。你来试试能不能比我快？`;
+  const grid=G.basket.map((b,i)=>(b.wrong?"🟥":"🟩")+((i+1)%5===0?"\n":"")).join("");
+  const txt=`🧺照单买菜 ${todayStr} ${G.won?"买齐啦":"差"+leftTotal()+"份"} · ${Math.round(G.elapsed)}秒 · 买错${G.wrong}次\n${grid}\n同一张清单，你来试试能不能比我快？`;
   try{await navigator.clipboard.writeText(txt);$("shareBtn").textContent="✓ 已复制，去微信粘贴给朋友"}
   catch(e){prompt("复制这段发给朋友：",txt)}
 };
@@ -456,7 +460,9 @@ $("footNote").textContent="";
     const days=new Set(recs.map(r=>String(r.ts||"").slice(0,10))).size;
     const wins=recs.filter(r=>r.won);
     const best=wins.length?Math.min.apply(null,wins.map(r=>r.elapsed_s||9999)):null;
-    if(recs.length)document.getElementById("homeStats").textContent="🏅 挑战 "+days+" 天"+(best?" · 最佳用时 "+Math.round(best)+" 秒":"")+" · 菜篮图鉴 "+col.length+" 款";
+    let streak=0;const daySet=new Set(recs.map(r=>String(r.ts||"").slice(0,10)));let d=new Date();
+    for(let k=0;k<365;k++){const s=d.toLocaleDateString("sv-SE");if(daySet.has(s)){streak++;d.setDate(d.getDate()-1)}else if(k===0){d.setDate(d.getDate()-1)}else break}
+    if(recs.length)document.getElementById("homeStats").textContent="🔥 连续挑战 "+streak+" 天 · 🏅 共 "+days+" 天"+(best?" · 最佳用时 "+Math.round(best)+" 秒":"")+" · 菜篮图鉴 "+col.length+" 款";
   }catch(e){}
 })();
 </script>
