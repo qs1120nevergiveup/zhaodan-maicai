@@ -30,7 +30,9 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
 .need.done .cnt{color:#1e7a43}
 .pile-wrap{flex:1;background:radial-gradient(ellipse at 50% 30%,#fffdf4,#f7ecd2 75%);border:1.5px solid #e5dcc4;border-radius:16px;position:relative;overflow:hidden;min-height:440px;box-shadow:inset 0 -14px 24px rgba(180,140,60,.14)}
 .pile{position:absolute;inset:0}
-.cell{position:absolute;width:74px;height:84px;margin:-42px 0 0 -37px;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;animation:wiggle 2.6s ease-in-out infinite}
+.cell{position:absolute;width:74px;height:84px;margin:-42px 0 0 -37px;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;animation:wiggle 2.6s ease-in-out infinite;transition:top .6s cubic-bezier(.3,1.45,.55,1),left .6s cubic-bezier(.3,1.2,.55,1)}
+.cell.jolt{animation:jolt .5s ease-in-out}
+@keyframes jolt{0%{transform:translate(0,0) rotate(var(--rot))}30%{transform:translate(2px,-5px) rotate(calc(var(--rot) + 7deg))}60%{transform:translate(-2px,2px) rotate(calc(var(--rot) - 5deg))}100%{transform:translate(0,0) rotate(var(--rot))}}
 .cell .bubble{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;
  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95),rgba(255,255,255,.25) 42%,rgba(255,255,255,0) 60%),var(--bg);
  border:2px solid rgba(255,255,255,.9);box-shadow:0 5px 10px rgba(90,60,20,.28),inset 0 -6px 10px rgba(0,0,0,.10)}
@@ -193,7 +195,7 @@ function newGame(mode){
       dur:(2.2+pr()*1.1).toFixed(2)+"s",
       z:row*5+col};
   });
-  G={mode:mode,level:level,seed:seedStr,needs:lv.needs,cells:cells,
+  G={mode:mode,level:level,seed:seedStr,rows:rows,needs:lv.needs,cells:cells,
      capacity:lv.capacity,needTotal:lv.needTotal,basket:[],wrong:0,wrongKinds:[],ads:0,hintUsed:false,
      startAt:null,firstClickMs:null,elapsed:0,paused:false,over:false,won:false,survey:{},shareClicked:false};
   $("startScreen").classList.add("hidden");$("gameScreen").classList.remove("hidden");
@@ -214,9 +216,22 @@ function render(){
     `<span class="need ${x.got>=x.need?"done":""}"><span class="ic">${x.item.i}</span>${x.item.n}<span class="cnt">${x.got}/${x.need}${x.got>=x.need?" ✓ 买齐":""}</span></span>`).join("");
   $("leftN").textContent=leftTotal();
   $("wrongN").textContent=G.wrong;
-  $("grid").innerHTML=G.cells.map((c,idx)=>
-    `<button class="cell ${c.gone?"gone":""}" data-idx="${idx}" style="left:${c.x}%;top:${c.y}%;z-index:${c.z};--rot:${c.rot};--bg:${FAM_BG[c.item.f]||"#eee"};animation-delay:${c.delay};animation-duration:${c.dur}"><span class="bubble"><span class="ic">${c.item.i}</span></span><span class="nm">${c.item.n}</span></button>`).join("");
-  document.querySelectorAll(".cell").forEach(el=>el.onclick=()=>pick(+el.dataset.idx));
+  const grid=$("grid");
+  if(grid.children.length!==G.cells.length||grid.dataset.seed!==G.seed+G.level){
+    grid.dataset.seed=G.seed+G.level;
+    grid.innerHTML=G.cells.map((c,idx)=>
+      `<button class="cell" data-idx="${idx}"><span class="bubble"><span class="ic">${c.item.i}</span></span><span class="nm">${c.item.n}</span></button>`).join("");
+    grid.querySelectorAll(".cell").forEach(el=>el.onclick=()=>pick(+el.dataset.idx));
+  }
+  G.cells.forEach((c,idx)=>{
+    const el=grid.children[idx];
+    el.className="cell"+(c.gone?" gone":"")+(c.jolt?" jolt":"");
+    el.style.left=c.x+"%";el.style.top=c.y+"%";el.style.zIndex=c.z;
+    el.style.setProperty("--rot",c.rot);
+    el.style.setProperty("--bg",FAM_BG[c.item.f]||"#eee");
+    el.style.animationDelay=c.delay;el.style.animationDuration=c.dur;
+    if(c.jolt){c.jolt=false;setTimeout(()=>el.classList.remove("jolt"),560)}
+  });
   let slots="";
   for(let k=0;k<G.capacity;k++){
     const b=G.basket[k];
@@ -231,6 +246,21 @@ function pick(idx){
   const c=G.cells[idx];if(c.gone)return;
   if(G.firstClickMs===null)G.firstClickMs=Date.now()-G.startAt;
   c.gone=true;
+  /* 抓大鹅式下落：同列上方的食材掉下来填坑，带随机横移与转角；邻居被震一下 */
+  const spacing=100/G.rows;
+  G.cells.forEach(o=>{
+    if(o.gone||o===c)return;
+    if(Math.abs(o.x-c.x)<13&&o.y<c.y-2){
+      o.y=Math.min(90,o.y+spacing*(0.88+Math.random()*0.2));
+      o.x=Math.min(88,Math.max(12,o.x+(Math.random()*7-3.5)));
+      o.rot=(Math.random()*16-8).toFixed(1)+"deg";
+      o.z+=5;o.jolt=true;
+    }else if(Math.abs(o.x-c.x)<26&&Math.abs(o.y-c.y)<spacing*1.2){
+      o.x=Math.min(88,Math.max(12,o.x+(Math.random()*4-2)));
+      o.rot=(Math.random()*16-8).toFixed(1)+"deg";
+      o.jolt=true;
+    }
+  });
   const need=G.needs.find(x=>x.item.n===c.item.n&&x.got<x.need);
   if(need){
     need.got++;G.basket.push({item:c.item,wrong:false});
