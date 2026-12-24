@@ -256,21 +256,30 @@ function pick(idx){
   const c=G.cells[idx];if(c.gone)return;
   if(G.firstClickMs===null)G.firstClickMs=Date.now()-G.startAt;
   c.gone=true;
-  /* 重力堆叠：同列上方的食材整列落下、贴底重新堆好，不悬空；带随机横移与转角，邻居被震一下 */
+  /* 重力结算：全堆按列重新贴底堆好，绝不悬空；邻列高出一截时顶层食材随机滚进坑里 */
   const spacing=78/G.rows;
-  G.cells.forEach(o=>{
-    if(o.gone||o===c)return;
-    if(o.col===c.col&&o.stack>c.stack){
-      o.stack--;
-      o.y=89-o.stack*spacing+(Math.random()*2-1);
-      o.x=Math.min(88,Math.max(12,o.x+(Math.random()*7-3.5)));
-      o.rot=(Math.random()*16-8).toFixed(1)+"deg";
-      o.z=o.stack*5+o.col;o.jolt=true;
-    }else if(Math.abs(o.col-c.col)===1&&Math.abs(o.stack-c.stack)<=1){
-      o.rot=(Math.random()*16-8).toFixed(1)+"deg";
-      o.jolt=true;
+  const alive=G.cells.filter(o=>!o.gone);
+  const height=col=>alive.filter(o=>o.col===col).length;
+  [c.col-1,c.col+1].forEach(nc=>{
+    if(nc<0||nc>4)return;
+    if(height(nc)>height(c.col)+1&&Math.random()<0.75){
+      const top=alive.filter(o=>o.col===nc).sort((a,b)=>b.stack-a.stack)[0];
+      if(top){top.col=c.col;top.stack=99;top.jolt=true}
     }
   });
+  for(let col=0;col<5;col++){
+    alive.filter(o=>o.col===col).sort((a,b)=>a.stack-b.stack).forEach((o,k)=>{
+      const moved=o.stack!==k;
+      o.stack=k;
+      o.y=89-k*spacing+(Math.random()*2-1);
+      if(moved||o.jolt){
+        o.x=Math.min(88,Math.max(12,(col+0.5)/5*100+(Math.random()*9-4.5)));
+        o.rot=(Math.random()*16-8).toFixed(1)+"deg";
+        o.jolt=true;
+      }
+      o.z=k*5+col;
+    });
+  }
   const need=G.needs.find(x=>x.item.n===c.item.n&&x.got<x.need);
   if(need){
     need.got++;G.basket.push({item:c.item,wrong:false});
