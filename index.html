@@ -97,7 +97,7 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
     <div class="tools">
       <button class="tool" id="hintBtn">💡 提示一下<small id="hintSub">看广告</small></button>
       <button class="tool" id="addBtn">🧺 加两格<small>看广告</small></button>
-      <button class="tool" id="shuffleBtn">🔀 重排菜摊<small>看广告</small></button>
+      <button class="tool" id="shuffleBtn">🫨 颠一下菜摊<small>免费颠</small></button>
     </div>
     <div class="card">
       <div class="basket-title">我的菜篮 <b id="basketN"></b> · 买错的菜也占格</div>
@@ -201,7 +201,7 @@ function newGame(mode){
   });
   G={mode:mode,level:level,seed:seedStr,rows:rows,needs:lv.needs,cells:cells,
      capacity:lv.capacity,needTotal:lv.needTotal,basket:[],wrong:0,wrongKinds:[],ads:0,hintUsed:false,
-     startAt:null,firstClickMs:null,elapsed:0,paused:false,over:false,won:false,survey:{},shareClicked:false};
+     combo:0,maxCombo:0,startAt:null,firstClickMs:null,elapsed:0,paused:false,over:false,won:false,survey:{},shareClicked:false};
   $("startScreen").classList.add("hidden");$("gameScreen").classList.remove("hidden");
   $("endModal").classList.remove("show");
   $("dateLabel").textContent=(mode==="daily"?todayStr+" 今日单":"练习局")+" · 第"+level+"关";
@@ -283,8 +283,11 @@ function pick(idx){
   const need=G.needs.find(x=>x.item.n===c.item.n&&x.got<x.need);
   if(need){
     need.got++;G.basket.push({item:c.item,wrong:false});
-    setToast(c.item.n+" 买对了 ✓","good");
+    G.combo=(G.combo||0)+1;G.maxCombo=Math.max(G.maxCombo||0,G.combo);
+    if(navigator.vibrate)navigator.vibrate(15);
+    setToast(c.item.n+" 买对了 ✓"+(G.combo>=3?" 🔥连对"+G.combo:""),"good");
   }else{
+    G.combo=0;if(navigator.vibrate)navigator.vibrate([40,40,40]);
     const onList=G.needs.some(x=>x.item.n===c.item.n);
     const sameFam=G.needs.some(x=>x.item.f===c.item.f);
     G.wrongKinds.push(onList?"overbuy":(sameFam?"same_family":"unrelated"));
@@ -320,22 +323,35 @@ $("hintBtn").onclick=()=>{
 $("addBtn").onclick=()=>{if(!G.over)showAd(()=>{G.capacity+=2;render();setToast("篮子加了两格","good")})};
 $("shuffleBtn").onclick=()=>{
   if(G.over)return;
-  showAd(()=>{
+  if(navigator.vibrate)navigator.vibrate(60);
+  (()=>{
     const alive=G.cells.filter(c=>!c.gone);
     const r=rng(hashSeed("shuffle-"+Date.now()));
     const spots=shuffled(alive.map(c=>({x:c.x,y:c.y,z:c.z,col:c.col,stack:c.stack})),r);
     alive.forEach((c,k)=>{c.x=spots[k].x;c.y=spots[k].y;c.z=spots[k].z;c.col=spots[k].col;c.stack=spots[k].stack;c.jolt=true});
-    render();setToast("菜摊重排完成","good");
+    render();setToast("颠了一下，看看压在下面的","good");
   });
 };
 function endGame(won){
   G.over=true;G.won=won;clearInterval(timerInt);
   G.elapsed=(Date.now()-G.startAt)/1000;
   saveRecord();
+  const taunts=["菜摊老板：就差一点，今晚还吃不吃饭了？","菜摊老板：清单都看不利索，回去再练练。","菜摊老板：篮子满了，心还没满吧？"];
+  const praises=["菜摊老板：行家啊，一样没拿错！","菜摊老板：这手速，明天还来啊！","菜摊老板：照单买菜，你是懂过日子的。"];
+  const pickLine=a=>a[hashSeed(G.seed+G.level)%a.length];
+  let collectLine="";
+  if(won&&G.mode==="daily"){
+    const badges=["包菜篮","辣椒篮","西瓜篮","蘑菇篮","玉米篮","草莓篮","茄子篮","柠檬篮"];
+    const badge=badges[hashSeed(todayStr)%badges.length];
+    let col=[];try{col=JSON.parse(localStorage.getItem("zhaodan-collection")||"[]")}catch(e){}
+    if(!col.includes(todayStr+" "+badge)){col.push(todayStr+" "+badge);localStorage.setItem("zhaodan-collection",JSON.stringify(col))}
+    collectLine="<br>🎁 今日限定「"+badge+"」已收入菜篮图鉴（共 "+col.length+" 款）";
+  }
   $("endTitle").textContent=won?"🎉 买齐啦！":"🧺 篮子装满啦";
-  $("endStats").innerHTML=(won?"":"还差 <b>"+leftTotal()+"</b> 份没买齐<br>")+
-    "用时 <b>"+Math.round(G.elapsed)+"</b> 秒 · 买错 <b>"+G.wrong+"</b> 次 · 看广告 <b>"+G.ads+"</b> 次"+
-    (won&&G.wrong===0?"<br>🏆 完美照单，一样没买错":"");
+  $("endStats").innerHTML=(won?pickLine(praises):pickLine(taunts))+"<br>"+
+    (won?"":"只差 <b>"+leftTotal()+"</b> 份就买齐了（进度 "+Math.round((G.needTotal-leftTotal())/G.needTotal*100)+"%）<br>")+
+    "用时 <b>"+Math.round(G.elapsed)+"</b> 秒 · 买错 <b>"+G.wrong+"</b> 次"+(G.maxCombo>=3?" · 🔥最高连对 <b>"+G.maxCombo+"</b>":"")+" · 看广告 <b>"+G.ads+"</b> 次"+
+    (won&&G.wrong===0?"<br>🏆 完美照单，一样没买错":"")+collectLine;
   $("wrongQ").style.display=G.wrong>0?"":"none";
   document.querySelector('[data-q="wrongWhy"]').style.display=G.wrong>0?"flex":"none";
   document.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel"));
