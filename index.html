@@ -19,18 +19,28 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
 .ghost{display:block;width:100%;padding:12px;font-size:15px;background:#efe8d5;color:#5b5142;margin-top:8px}
 .topbar{display:flex;justify-content:space-between;font-size:14px;color:#5b5142;margin-bottom:8px}
 .topbar b{color:#2b2620;font-size:16px}
-.list-title{font-size:14px;color:#8a7f6a;margin-bottom:6px}
-.list{display:flex;flex-wrap:wrap;gap:8px}
-.need{display:flex;align-items:center;gap:5px;background:#f6f0dd;border:1.5px solid #e0d3ab;border-radius:999px;padding:5px 11px 5px 7px;font-size:16px}
-.need .ic{font-size:22px}
-.need.done{background:#e2f3e7;border-color:#2e9e5b;color:#1e7a43}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.cell{background:#fff;border:1.5px solid #e8e0c8;border-radius:12px;padding:8px 2px 6px;text-align:center;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.cell .ic{font-size:32px;line-height:1.1}
-.cell .nm{font-size:14px;font-weight:600}
-.cell:active{transform:scale(.96)}
-.cell.gone{visibility:hidden}
-.cell.hint{border-color:#e74c3c;box-shadow:0 0 0 3px rgba(231,76,60,.35)}
+.main{display:flex;gap:10px;align-items:stretch}
+.side{width:96px;flex:none;background:linear-gradient(180deg,#fff8e6,#fdf0d2);border:1.5px solid #ecd28a;border-radius:16px;padding:10px 8px;box-shadow:0 2px 6px rgba(150,110,30,.12)}
+.list-title{font-size:13px;color:#8a6d2f;font-weight:700;margin-bottom:8px;text-align:center;line-height:1.5}
+.list{display:flex;flex-direction:column;gap:8px}
+.need{display:flex;flex-direction:column;align-items:center;gap:1px;background:#fffdf7;border:1.5px solid #e8d9ac;border-radius:14px;padding:7px 2px 5px;font-size:14px;font-weight:700;transition:all .25s}
+.need .ic{font-size:30px;line-height:1.15;filter:saturate(1.35) drop-shadow(0 2px 2px rgba(0,0,0,.18))}
+.need .cnt{font-size:12px;color:#a8894a}
+.need.done{background:#e2f3e7;border-color:#2e9e5b;color:#1e7a43;transform:scale(.96)}
+.need.done .cnt{color:#1e7a43}
+.pile-wrap{flex:1;background:radial-gradient(ellipse at 50% 30%,#fffdf4,#f7ecd2 75%);border:1.5px solid #e5dcc4;border-radius:16px;position:relative;overflow:hidden;min-height:440px;box-shadow:inset 0 -14px 24px rgba(180,140,60,.14)}
+.pile{position:absolute;inset:0}
+.cell{position:absolute;width:74px;height:84px;margin:-42px 0 0 -37px;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;animation:wiggle 2.6s ease-in-out infinite}
+.cell .bubble{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;
+ background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95),rgba(255,255,255,.25) 42%,rgba(255,255,255,0) 60%),var(--bg);
+ border:2px solid rgba(255,255,255,.9);box-shadow:0 5px 10px rgba(90,60,20,.28),inset 0 -6px 10px rgba(0,0,0,.10)}
+.cell .bubble::after{content:"✦";position:absolute;top:3px;right:7px;font-size:13px;color:rgba(255,255,255,.95);text-shadow:0 0 4px #fff}
+.cell .ic{font-size:38px;line-height:1;filter:saturate(1.45) contrast(1.05) drop-shadow(0 2px 2px rgba(0,0,0,.22));transform:translateY(1px)}
+.cell .nm{margin-top:1px;font-size:13px;font-weight:800;color:#4a3d28;background:rgba(255,253,247,.92);border-radius:999px;padding:0 7px;line-height:1.5;box-shadow:0 1px 3px rgba(90,60,20,.2)}
+.cell:active .bubble{transform:scale(.9)}
+.cell.gone{display:none}
+.cell.hint .bubble{box-shadow:0 0 0 4px rgba(231,76,60,.75),0 5px 10px rgba(90,60,20,.28)}
+@keyframes wiggle{0%,100%{transform:translate(0,0) rotate(var(--rot))}25%{transform:translate(1.5px,-3px) rotate(calc(var(--rot) + 2.5deg))}55%{transform:translate(-1.5px,1px) rotate(calc(var(--rot) - 2deg))}80%{transform:translate(1px,-1.5px) rotate(var(--rot))}}
 .tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
 .tool{padding:11px 2px;font-size:14px;font-weight:700;background:#fdf3d8;border:1.5px solid #ecd28a;color:#7a5c00}
 .tool:disabled{opacity:.45}
@@ -72,12 +82,14 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
 
   <div id="gameScreen" class="hidden">
     <div class="topbar"><span id="dateLabel"></span><span>用时 <b id="timer">0</b> 秒</span><span>买错 <b id="wrongN">0</b></span></div>
-    <div class="card">
-      <div class="list-title" id="listTitle">今日清单（还差 <b id="leftN"></b> 份）</div>
-      <div class="list" id="needList"></div>
-    </div>
     <div class="toast" id="toast"></div>
-    <div class="grid" id="grid"></div>
+    <div class="main">
+      <aside class="side">
+        <div class="list-title" id="listTitle">今日清单<br>还差 <b id="leftN"></b> 份</div>
+        <div class="list" id="needList"></div>
+      </aside>
+      <section class="pile-wrap"><div class="pile" id="grid"></div></section>
+    </div>
     <div class="tools">
       <button class="tool" id="hintBtn">💡 提示一下<small id="hintSub">看广告</small></button>
       <button class="tool" id="addBtn">🧺 加两格<small>看广告</small></button>
@@ -169,7 +181,19 @@ function newGame(mode){
   const level=mode==="daily"?1:((G&&G.mode==="practice")?Math.min(3,G.level+ (G.won?1:0)):1);
   const seedStr=mode==="daily"?todayStr:("practice-"+Date.now());
   const lv=genLevel(seedStr,level);
-  G={mode:mode,level:level,seed:seedStr,needs:lv.needs,cells:lv.cells.map(it=>({item:it,gone:false})),
+  const pr=rng(hashSeed(seedStr+"|pile|"+level));
+  const rows=Math.ceil(lv.cells.length/5);
+  const cells=lv.cells.map((it,idx)=>{
+    const col=idx%5,row=Math.floor(idx/5);
+    return{item:it,gone:false,
+      x:(col+0.5)/5*100+(pr()*10-5),
+      y:(row+0.5)/rows*100+(pr()*8-4),
+      rot:(pr()*14-7).toFixed(1)+"deg",
+      delay:(-pr()*2.6).toFixed(2)+"s",
+      dur:(2.2+pr()*1.1).toFixed(2)+"s",
+      z:row*5+col};
+  });
+  G={mode:mode,level:level,seed:seedStr,needs:lv.needs,cells:cells,
      capacity:lv.capacity,needTotal:lv.needTotal,basket:[],wrong:0,wrongKinds:[],ads:0,hintUsed:false,
      startAt:null,firstClickMs:null,elapsed:0,paused:false,over:false,won:false,survey:{},shareClicked:false};
   $("startScreen").classList.add("hidden");$("gameScreen").classList.remove("hidden");
@@ -184,13 +208,14 @@ function newGame(mode){
   timerInt=setInterval(()=>{if(!G.paused&&!G.over){G.elapsed=(Date.now()-G.startAt)/1000;$("timer").textContent=Math.floor(G.elapsed)}},200);
 }
 function leftTotal(){return G.needs.reduce((s,x)=>s+(x.need-x.got),0)}
+const FAM_BG={"蔬菜":"linear-gradient(145deg,#d9f7c4,#8fe388)","根茎":"linear-gradient(145deg,#ffe9c4,#ffb56b)","水果":"linear-gradient(145deg,#ffe0ec,#ff9ec4)","菌菇":"linear-gradient(145deg,#f3e2ff,#c9a7eb)","坚果":"linear-gradient(145deg,#ffe8c9,#e0aa6e)","蛋奶":"linear-gradient(145deg,#fff6d8,#ffd970)","主食":"linear-gradient(145deg,#ffe9d2,#f4b183)"};
 function render(){
   $("needList").innerHTML=G.needs.map(x=>
-    `<span class="need ${x.got>=x.need?"done":""}"><span class="ic">${x.item.i}</span>${x.item.n} ${x.got}/${x.need}${x.got>=x.need?" ✓":""}</span>`).join("");
+    `<span class="need ${x.got>=x.need?"done":""}"><span class="ic">${x.item.i}</span>${x.item.n}<span class="cnt">${x.got}/${x.need}${x.got>=x.need?" ✓ 买齐":""}</span></span>`).join("");
   $("leftN").textContent=leftTotal();
   $("wrongN").textContent=G.wrong;
   $("grid").innerHTML=G.cells.map((c,idx)=>
-    `<button class="cell ${c.gone?"gone":""}" data-idx="${idx}"><span class="ic">${c.item.i}</span><span class="nm">${c.item.n}</span></button>`).join("");
+    `<button class="cell ${c.gone?"gone":""}" data-idx="${idx}" style="left:${c.x}%;top:${c.y}%;z-index:${c.z};--rot:${c.rot};--bg:${FAM_BG[c.item.f]||"#eee"};animation-delay:${c.delay};animation-duration:${c.dur}"><span class="bubble"><span class="ic">${c.item.i}</span></span><span class="nm">${c.item.n}</span></button>`).join("");
   document.querySelectorAll(".cell").forEach(el=>el.onclick=()=>pick(+el.dataset.idx));
   let slots="";
   for(let k=0;k<G.capacity;k++){
@@ -247,9 +272,10 @@ $("addBtn").onclick=()=>{if(!G.over)showAd(()=>{G.capacity+=2;render();setToast(
 $("shuffleBtn").onclick=()=>{
   if(G.over)return;
   showAd(()=>{
-    const alive=G.cells.filter(c=>!c.gone),dead=G.cells.filter(c=>c.gone);
+    const alive=G.cells.filter(c=>!c.gone);
     const r=rng(hashSeed("shuffle-"+Date.now()));
-    G.cells=shuffled(alive,r).concat(dead);
+    const spots=shuffled(alive.map(c=>({x:c.x,y:c.y,z:c.z})),r);
+    alive.forEach((c,k)=>{c.x=spots[k].x;c.y=spots[k].y;c.z=spots[k].z});
     render();setToast("菜摊重排完成","good");
   });
 };
@@ -316,7 +342,7 @@ $("exportBtn").onclick=()=>{
 };
 $("startBtn").onclick=()=>newGame("daily");
 $("practiceBtn").onclick=()=>newGame("practice");
-$("footNote").textContent="试玩编号："+(tester||"未编号")+" · 版本："+(variant==="prep"?"备菜":"买菜");
+$("footNote").textContent="";
 </script>
 </body>
 </html>
