@@ -17,7 +17,7 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
 .primary{display:block;width:100%;padding:15px;font-size:18px;font-weight:700;background:#2e9e5b;color:#fff;margin-top:12px}
 .primary:active{background:#25854c}
 .ghost{display:block;width:100%;padding:12px;font-size:15px;background:#efe8d5;color:#5b5142;margin-top:8px}
-.topbar{display:flex;justify-content:space-between;font-size:14px;color:#5b5142;margin-bottom:8px}
+.topbar{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;font-size:14px;color:#5b5142;margin-bottom:8px}
 .topbar b{color:#2b2620;font-size:16px}
 .main{display:flex;gap:10px;align-items:stretch}
 .side{width:96px;flex:none;background:linear-gradient(180deg,#fff8e6,#fdf0d2);border:1.5px solid #ecd28a;border-radius:16px;padding:10px 8px;box-shadow:0 2px 6px rgba(150,110,30,.12)}
@@ -295,7 +295,7 @@ function newGame(mode){
   const cust=CUSTOMERS[Math.floor(pr()*CUSTOMERS.length)];
   G={mode:mode,level:level,seed:seedStr,rows:rows,needs:lv.needs,cells:cells,cust:cust,subs:0,tip:0,comboRewarded:false,
      capacity:level===1?6:(level>=5?4:5),needTotal:lv.needTotal,basket:[],temp:[],wrong:0,spent:0,chain:(window.__chain||0),chainTip:(window.__chainTip||0),
-     budget:(()=>{let s=0;lv.needs.forEach(x=>{const ps=cells.filter(c=>c.item.n===x.item.n).map(c=>c.price).sort((a,b)=>a-b);for(let k=0;k<x.need;k++)s+=ps[k]||5});const avg=cells.reduce((a,c)=>a+c.price,0)/cells.length;return Math.round((s+avg*Math.ceil(lv.needTotal*0.9))*1.1*2)/2})(),wrongKinds:[],ads:0,hintUsed:false,
+     budget:(()=>{let s=0;lv.needs.forEach(x=>{const ps=cells.filter(c=>c.item.n===x.item.n).map(c=>c.price).sort((a,b)=>a-b);for(let k=0;k<x.need;k++)s+=ps[k]||5});const avg=cells.reduce((a,c)=>a+c.price,0)/cells.length;return Math.round((s+avg*Math.ceil(lv.needTotal*0.5))*1.1*2)/2})(),wrongKinds:[],ads:0,hintUsed:false,
      combo:0,maxCombo:0,startAt:null,firstClickMs:null,elapsed:0,paused:false,over:false,won:false,survey:{},shareClicked:false};
   if(cust.name==="王阿姨"){const ns=new Set(lv.needs.map(x=>x.item.n));
     cells.forEach(c=>{if(ns.has(c.item.n)&&c.wilt){c.wilt=false;c.price=Math.round(c.price*2*2)/2}})}
@@ -387,7 +387,7 @@ function render(){
     slots+=b?`<span class="slot filled ${b.wrong?"wrong":""}">${b.item.i}</span>`:`<span class="slot"></span>`;
   }
   $("basket").innerHTML=slots;
-  $("basketN").textContent=G.basket.length+"/"+G.needTotal+"份";
+  $("basketN").textContent=G.basket.filter(x=>!x.wrong).length+"/"+G.needTotal+"份";
   let tslots="";for(let k=0;k<G.capacity;k++){const b=G.temp[k];
     tslots+=b?`<span class="slot filled wrong">${b.item.i}</span>`:`<span class="slot"></span>`}
   $("temp").innerHTML=tslots;$("tempN").textContent=G.temp.length+"/"+G.capacity+"格";
@@ -406,7 +406,7 @@ function pick(idx){
   const height=col=>alive.filter(o=>o.col===col).length;
   [c.col-1,c.col+1].forEach(nc=>{
     if(nc<0||nc>4)return;
-    if(height(nc)>height(c.col)+1&&Math.random()<0.75){
+    if(height(nc)>height(c.col)+1&&Math.random()<0.35){
       const top=alive.filter(o=>o.col===nc).sort((a,b)=>b.stack-a.stack)[0];
       if(top){top.col=c.col;top.stack=99;top.jolt=true}
     }
@@ -417,7 +417,7 @@ function pick(idx){
       o.stack=k;
       o.y=89-k*spacing+(Math.random()*2-1);
       if(moved||o.jolt){
-        o.x=Math.min(88,Math.max(12,(col+0.5)/5*100+(Math.random()*9-4.5)));
+        o.x=Math.min(88,Math.max(12,(col+0.5)/5*100+(Math.random()*5-2.5)));
         o.rot=(Math.random()*16-8).toFixed(1)+"deg";
         o.jolt=true;
       }
@@ -462,8 +462,10 @@ function showAd(cb){
 $("hintBtn").onclick=()=>{
   if(G.over)return;
   const doHint=()=>{
-    const target=G.needs.find(x=>x.got<x.need);
-    let idx=G.cells.findIndex(c=>!c.gone&&c.item.n===target.item.n);
+    const isTop=c=>c.stack===Math.max(...G.cells.filter(o=>!o.gone&&o.col===c.col).map(o=>o.stack));
+    const target=G.needs.find(x=>x.got<x.need&&G.cells.some(c=>!c.gone&&c.item.n===x.item.n&&isTop(c)))||G.needs.find(x=>x.got<x.need);
+    let idx=G.cells.findIndex(c=>!c.gone&&c.item.n===target.item.n&&isTop(c));
+    if(idx<0)idx=G.cells.findIndex(c=>!c.gone&&c.item.n===target.item.n);
     const tc=G.cells[idx];
     const topIdx=G.cells.map((c,i)=>i).filter(i=>!G.cells[i].gone&&G.cells[i].col===tc.col)
       .sort((a,b)=>G.cells[b].stack-G.cells[a].stack)[0];
