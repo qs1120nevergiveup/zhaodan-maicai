@@ -161,6 +161,49 @@ body.playing .signboard .sub{display:none}
 .sheet .stats{line-height:1.6}
 .btnrow{display:flex;gap:8px}.btnrow .ghost{flex:1;margin-top:8px;padding:11px 2px;font-size:14px}
 #targetBar{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== v27 手机一屏排布 ===== */
+@media (max-width:560px){
+  .wrap{padding:6px 8px 10px}
+  body.playing .signboard{display:none}
+  #gameScreen{display:flex;flex-direction:column;height:calc(100dvh - 16px)}
+  .topbar{font-size:13px;margin-bottom:2px}
+  .moneybar{margin:2px 0 4px}
+  #custBar{font-size:12.5px!important;padding:5px 9px!important;margin:2px 0!important}
+  #bossRow{display:none!important}
+  #targetBar{font-size:12px;padding:4px 6px;margin:2px 0}
+  .toast{min-height:18px;font-size:13.5px;margin:2px 0}
+  .main{flex:1;min-height:0;gap:7px}
+  .side{width:76px;padding:7px 5px;border-radius:13px;overflow-y:auto}
+  .list-title{font-size:12px;margin-bottom:5px}
+  .list{gap:5px}
+  .need{padding:4px 1px 3px;font-size:12.5px;border-radius:11px}
+  .need .pic{width:27px;height:27px}
+  .need .cnt{font-size:11px}
+  .pile-wrap{min-height:0;border-radius:13px}
+  .pile-wrap::before{font-size:15px;top:7px;letter-spacing:3px}
+  .pile-wrap::after{top:26px;font-size:16px;letter-spacing:10px}
+  .cell{width:64px;height:74px;margin:-37px 0 0 -32px}
+  .cell .bubble{width:54px;height:54px;border-radius:15px}
+  .cell .pic{width:45px;height:45px}
+  .cell .ic{font-size:32px}
+  .pr{font-size:10.5px;padding:0 6px 0 10px}
+  .tools{gap:6px;margin:7px 0 5px}
+  .tool{padding:8px 1px;font-size:13px}
+  .tool small{font-size:10px}
+  #basketCard{padding:7px 10px;margin-bottom:0}
+  .basket-title{font-size:12px;margin-bottom:3px}
+  .basket{min-height:34px;gap:4px}
+  .slot{width:34px;height:34px;font-size:19px;border-radius:8px}
+  .temp{margin-top:3px}
+  .awning{height:40px}
+  .signboard h1{font-size:28px}
+  .veg-pile{font-size:40px}
+  .veg-pile span:nth-child(2n){font-size:48px}
+  .boss-bubble{font-size:14.5px}
+  .plaque b{font-size:16px}
+  #startBtn{padding:16px;font-size:20px}
+}
 </style>
 </head>
 <body>
@@ -186,7 +229,7 @@ body.playing .signboard .sub{display:none}
     <div class="topbar"><span id="dateLabel"></span><span>用时 <b id="timer">0</b> 秒</span><span>买错 <b id="wrongN">0</b></span><span id="money"></span><button id="soundBtn" style="background:none;border:none;font-size:18px;padding:0">🔊</button></div>
     <div class="moneybar"><div id="moneyFill" style="width:0"></div></div>
     <div id="custBar" style="background:linear-gradient(90deg,#fff3d6,#ffe9ec);border:1.5px solid #f0cf8a;border-radius:14px;padding:8px 12px;margin:4px 0;font-size:14px;font-weight:700"></div>
-    <div style="display:flex;align-items:center;gap:8px;margin:4px 0"><div style="font-size:34px">🧑‍🌾</div><div id="bossSay" style="background:#fff;border:1.5px solid #e5dcc4;border-radius:14px;padding:6px 12px;font-size:14px;font-weight:600">新鲜的菜，照单拿，别拿错啊！</div></div>
+    <div id="bossRow" style="display:flex;align-items:center;gap:8px;margin:4px 0"><div style="font-size:34px">🧑‍🌾</div><div id="bossSay" style="background:#fff;border:1.5px solid #e5dcc4;border-radius:14px;padding:6px 12px;font-size:14px;font-weight:600">新鲜的菜，照单拿，别拿错啊！</div></div>
     <div id="targetBar" style="text-align:center;font-weight:800;font-size:15px;color:#8a5a00;background:#fff8e6;border:1.5px dashed #e8c96a;border-radius:12px;padding:6px 8px;margin:4px 0"></div>
     <div class="toast" id="toast"></div>
     <div class="main">
@@ -203,7 +246,7 @@ body.playing .signboard .sub{display:none}
       <button class="tool" id="shuffleBtn">🫨 颠一下<small>免费1次</small></button>
       <button class="tool" id="askBtn">🧑‍🌾 问摊主<small>看广告·显名+金圈8秒</small></button>
     </div>
-    <div class="card">
+    <div class="card" id="basketCard">
       <div class="basket-title">我的菜篮 <b id="basketN"></b></div>
       <div class="basket" id="basket"></div>
       <div class="basket-title" style="margin-top:8px">🗄️ 暂存柜 <b id="tempN"></b> · 挡路/拿错的菜放这里，满了就输</div>
