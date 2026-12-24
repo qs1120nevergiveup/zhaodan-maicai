@@ -153,6 +153,14 @@ body.playing .signboard .sub{display:none}
 .next-hook{background:#fff3d6;border:2px dashed #e8c96a;border-radius:14px;padding:10px;margin:10px 0;font-weight:800;color:#7a5c00}
 #againBtn{background:linear-gradient(180deg,#37b96a,#1e7a43);border:3px solid #145c31;border-radius:16px;padding:17px;font-size:20px;box-shadow:0 6px 0 #145c31}
 #againBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #145c31}
+
+/* v26 结算一屏 */
+.glory{padding:16px 12px 12px;margin-bottom:8px}
+.glory .trophy{font-size:46px}
+.statgrid{margin:8px 0}
+.sheet .stats{line-height:1.6}
+.btnrow{display:flex;gap:8px}.btnrow .ghost{flex:1;margin-top:8px;padding:11px 2px;font-size:14px}
+#targetBar{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -215,8 +223,8 @@ body.playing .signboard .sub{display:none}
   <h2 id="endTitle"></h2>
   <div class="stats" id="endStats"></div>
   <button class="primary" id="againBtn">再来一局</button>
-  <button class="ghost" id="posterBtn">🖼️ 生成战绩海报</button>
-  <button class="ghost" id="shareBtn">📋 复制战绩，发给朋友挑战</button>
+  <div class="btnrow"><button class="ghost" id="posterBtn">🖼️ 战绩海报</button>
+  <button class="ghost" id="shareBtn">📋 复制战绩挑战</button></div>
 </div></div>
 
 <script>
