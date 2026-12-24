@@ -256,7 +256,7 @@ function render(){
   }
   G.cells.forEach((c,idx)=>{
     const el=grid.children[idx];
-    el.className="cell"+(c.gone?" gone":"")+(c.jolt?" jolt":"")+((G.level>=2&&!G.namesShown)?" noname":"");
+    el.className="cell"+(c.gone?" gone":"")+(c.jolt?" jolt":"")+(!G.namesShown?" noname":"");
     el.style.left=c.x+"%";el.style.top=c.y+"%";el.style.zIndex=c.z;
     el.style.setProperty("--rot",c.rot);
     el.style.setProperty("--bg",FAM_BG[c.item.f]||"#eee");
@@ -366,7 +366,6 @@ function flyToBasket(idx){
 }
 $("askBtn").onclick=()=>{
   if(G.over)return;
-  if(G.level<2){setToast("第1关名字都在，认菜就行","good");return}
   showAd(()=>{G.namesShown=true;SFX.hint();render();setToast("摊主：名字都给你标出来了，5秒！","good");
     setTimeout(()=>{G.namesShown=false;render()},5000)});
 };
