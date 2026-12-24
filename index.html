@@ -58,7 +58,7 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
 .slot.wrong::after{content:"✕";position:absolute;right:-3px;top:-9px;color:#e74c3c;font-size:15px;font-weight:900}
 .toast{min-height:24px;text-align:center;font-size:15px;font-weight:600;margin:6px 0}
 .toast.bad{color:#c0392b}.toast.good{color:#1e7a43}
-.modal{position:fixed;inset:0;background:rgba(40,32,18,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:9}
+.modal{position:fixed;inset:0;background:rgba(40,32,18,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:200}
 .modal.show{display:flex}
 .sheet{background:#fffdf7;border-radius:18px;padding:22px 18px;max-width:420px;width:100%;text-align:center;max-height:92vh;overflow:auto}
 .sheet h2{margin:4px 0 8px;font-size:24px}
@@ -305,7 +305,7 @@ function pick(idx){
   if(need){
     need.got++;G.basket.push({item:c.item,wrong:false});
     G.combo=(G.combo||0)+1;G.maxCombo=Math.max(G.maxCombo||0,G.combo);
-    if(navigator.vibrate)navigator.vibrate(15);SFX.good(G.combo);flyToBasket(idx);
+    if(navigator.vibrate)navigator.vibrate(15);SFX.good(G.combo);
     setToast(c.item.n+" 买对了 ✓"+(G.combo>=3?" 🔥连对"+G.combo:""),"good");
   }else{
     G.combo=0;if(navigator.vibrate)navigator.vibrate([40,40,40]);SFX.bad();
@@ -355,15 +355,6 @@ $("shuffleBtn").onclick=()=>{
   });
 };
 
-function flyToBasket(idx){
-  const el=document.querySelector('.cell[data-idx="'+idx+'"] .bubble');
-  const basket=$("basket");if(!el||!basket)return;
-  const r1=el.getBoundingClientRect(),r2=basket.getBoundingClientRect();
-  const ghost=el.cloneNode(true);
-  ghost.className="fly-ghost";ghost.style.cssText="position:fixed;left:"+r1.left+"px;top:"+r1.top+"px;width:"+r1.width+"px;height:"+r1.height+"px;z-index:99;pointer-events:none;margin:0";
-  document.body.appendChild(ghost);
-  ghost.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+(r2.left+r2.width/2-r1.left-r1.width/2)+"px,"+(r2.top-r1.top)+"px) scale(.35)",opacity:.7}],{duration:450,easing:"cubic-bezier(.3,.7,.4,1)"}).onfinish=()=>ghost.remove();setTimeout(()=>ghost.remove(),700);
-}
 $("askBtn").onclick=()=>{
   if(G.over)return;
   showAd(()=>{G.namesShown=true;SFX.hint();render();setToast("摊主：名字都给你标出来了，5秒！","good");
