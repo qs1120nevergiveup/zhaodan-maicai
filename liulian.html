@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>开榴莲 · 挑个好榴莲</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#fff7e0,#ffe9c9);color:#3a2c14}
+.wrap{max-width:480px;margin:0 auto;padding:14px 14px 36px;text-align:center}
+h1{font-size:26px;margin:8px 0 2px}.sub{color:#9a7b45;font-size:13px;margin-bottom:12px}
+.card{background:#fffdf5;border:1.5px solid #ecd9a8;border-radius:18px;padding:16px;box-shadow:0 3px 10px rgba(150,110,30,.12);margin-bottom:12px}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:14px}
+.primary{display:block;width:100%;padding:16px;font-size:19px;font-weight:800;background:#e8a00c;color:#fff;margin-top:10px}
+.sell{background:#2e9e5b}.ghost{display:block;width:100%;padding:12px;font-size:15px;background:#f3e8cc;color:#6b5626;margin-top:8px}
+.rule{font-size:16px;line-height:1.7}.rule b{color:#c0392b}
+.pickrow{display:flex;gap:10px;justify-content:center;margin:10px 0}
+.pick{flex:1;background:#fff;border:2px solid #ecd9a8;border-radius:16px;padding:14px 4px;font-size:15px;font-weight:700}
+.pick .big{font-size:52px;display:block}
+.durian{font-size:110px;line-height:1.15;filter:drop-shadow(0 8px 10px rgba(120,90,20,.3));transition:transform .3s}
+.durian.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg) scale(1.04)}75%{transform:rotate(4deg) scale(1.04)}}
+.windows{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.win{height:74px;border-radius:14px;background:linear-gradient(145deg,#7a9a3d,#5c7a2c);color:#fff;font-size:13px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px solid #4c6624}
+.win.open{background:linear-gradient(145deg,#fff3c4,#ffe08a);color:#7a5200;border-color:#e8a00c}
+.win.bad{background:linear-gradient(145deg,#e8e0d0,#cfc4ae);color:#8a7a5c;border-color:#b8a888}
+.win .flesh{font-size:26px}
+.bid{font-size:17px;line-height:1.8}.bid b{font-size:30px;color:#c0392b}
+.buyers{font-size:14px;color:#6b5626;min-height:44px;line-height:1.6}
+.toast{min-height:26px;font-weight:800;font-size:16px}
+.stats{font-size:16px;line-height:1.9}.stats b{font-size:20px}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(50,38,10,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal.show{display:flex}.sheet{background:#fffdf5;border-radius:18px;padding:22px 18px;max-width:420px;width:100%;text-align:center}
+.adbox{background:#222;color:#fff;border-radius:14px;padding:32px 12px;line-height:1.8}
+.foot{font-size:12px;color:#b39b6a;margin-top:12px;line-height:1.7}
+</style></head><body>
+<div class="wrap">
+<h1>🌰 开榴莲</h1><div class="sub">挑榴莲 · 开窗看肉 · 价高就出手</div>
+
+<div id="start" class="card">
+<div class="rule">摊上有 3 个榴莲，<b>挑一个</b>抱回家。<br>一房一房<b>开窗看果肉</b>：肉越饱满，买家出价越高。<br>但开出<b>空房/生包</b>，价格立刻跳水——<br><b>见好就收，还是开完最后一房？</b></div>
+<div id="home" style="margin:8px 0;color:#9a7b45;font-weight:700"></div>
+<button class="primary" id="startBtn">挑榴莲去</button>
+<div class="foot">试玩版：广告为模拟。每天同一批榴莲，全国同题比眼力。</div>
+</div>
+
+<div id="pickScr" class="card hidden">
+<div class="rule"><b>挑一个榴莲</b><br><small>看果形、听声音——手感全靠你</small></div>
+<div class="pickrow" id="pickRow"></div>
+</div>
+
+<div id="game" class="card hidden">
+<div class="durian" id="durian">🌰</div>
+<div class="toast" id="toast">点一房，开窗看肉</div>
+<div class="windows" id="windows"></div>
+<div class="bid">买家最高出价<br><b id="bidPrice">¥--</b></div>
+<div class="buyers" id="buyers"></div>
+<button class="primary sell" id="sellBtn" disabled>💰 就这个价，出手！</button>
+<button class="ghost" id="peekBtn">🔦 看广告 · 透视一房</button>
+</div>
+
+<div id="end" class="card hidden">
+<h2 id="endTitle"></h2><div class="stats" id="endStats"></div>
+<button class="primary" id="againBtn">再挑一个</button>
+<button class="ghost" id="shareBtn">📋 复制战绩，挑战朋友</button>
+</div>
+</div>
+
+<div class="modal" id="adModal"><div class="sheet">
+<div class="adbox">📺 激励视频广告（试玩模拟）<br><span id="adCount">3</span> 秒后可领取</div>
+<button class="primary hidden" id="adClaim">领取奖励</button>
+<button class="ghost" id="adCancel">放弃</button>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+function hashSeed(s){let h=2166136261;for(let k=0;k<s.length;k++){h^=s.charCodeAt(k);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const today=new Date().toLocaleDateString("sv-SE");
+let G=null,adCb=null;
+const BUYERS=["👩 宝妈小丽","🧑‍💼 团购老周","👵 王阿姨","🍰 蛋糕店主","🧔 榴莲狂人"];
+/* 每房品质 0空房 1生包 2普通 3饱满 4报恩大肉；整果有隐藏天赋 */
+function makeDurian(r){
+  const talent=r(); // 0-1 整果天赋
+  const rooms=[];
+  for(let i=0;i<5;i++){
+    const x=r()*.55+talent*.55;
+    rooms.push(x<.18?0:x<.34?1:x<.58?2:x<.85?3:4);
+  }
+  return{talent:talent,rooms:rooms,shape:["圆滚滚","长条形","歪瓜形","荔枝形"][Math.floor(r()*4)],
+         sound:["敲着咚咚响","敲着闷闷的","有点空响","声音发实"][Math.floor(r()*4)]};
+}
+function trueValue(d){return d.rooms.reduce((s,q)=>s+[0,10,30,60,100][q],0)}
+function bidFor(d,opened){
+  if(!opened.length)return 0;
+  const seen=opened.reduce((s,i)=>s+[0,10,30,60,100][d.rooms[i]],0);
+  const avg=seen/opened.length, remain=5-opened.length;
+  /* 买家按已见平均估剩余，带不确定性折价；开得越多越接近真值 */
+  const est=seen+avg*remain*(0.72+opened.length*0.05);
+  return Math.max(5,Math.round(est/5)*5);
+}
+function newRound(daily){
+  const seed=daily?today:("free-"+Date.now());
+  const r=rng(hashSeed("liulian|"+seed));
+  G={daily:daily,seed:seed,options:[makeDurian(r),makeDurian(r),makeDurian(r)],picked:null,opened:[],peeked:-1,ads:0,sold:0};
+  $("start").classList.add("hidden");$("end").classList.add("hidden");$("game").classList.add("hidden");
+  $("pickScr").classList.remove("hidden");
+  $("pickRow").innerHTML=G.options.map((d,i)=>
+    `<button class="pick" data-i="${i}"><span class="big">🌰</span>${d.shape}<br><small>${d.sound}</small></button>`).join("");
+  document.querySelectorAll(".pick").forEach(b=>b.onclick=()=>pickDurian(+b.dataset.i));
+}
+function pickDurian(i){
+  G.picked=G.options[i];
+  $("pickScr").classList.add("hidden");$("game").classList.remove("hidden");
+  $("durian").textContent="🌰";$("toast").textContent="你挑了"+G.picked.shape+"的，点一房开窗";
+  $("bidPrice").textContent="¥--";$("buyers").textContent="买家们围过来了，先开一房看看肉…";
+  $("sellBtn").disabled=true;
+  renderWindows();
+}
+function renderWindows(){
+  $("windows").innerHTML=G.picked.rooms.map((q,i)=>{
+    const open=G.opened.includes(i), peek=G.peeked===i;
+    if(open)return `<button class="win ${q<=1?"bad":"open"}" disabled><span class="flesh">${["🕳️","🤍","💛","🧡","👑"][q]}</span>${["空房!","生包","普通","饱满","报恩肉"][q]}</button>`;
+    if(peek)return `<button class="win open" data-i="${i}"><span class="flesh">🔦</span>透视:${["空房","生包","普通","饱满","报恩肉"][q]}</button>`;
+    return `<button class="win" data-i="${i}"><span class="flesh">🌰</span>第${i+1}房<br>开窗</button>`;
+  }).join("");
+  document.querySelectorAll(".win[data-i]").forEach(b=>b.onclick=()=>openRoom(+b.dataset.i));
+}
+function openRoom(i){
+  if(G.opened.includes(i))return;
+  G.opened.push(i);if(G.peeked===i)G.peeked=-1;
+  const q=G.picked.rooms[i];
+  $("durian").classList.remove("shake");void $("durian").offsetWidth;$("durian").classList.add("shake");
+  if(navigator.vibrate)navigator.vibrate(q>=3?[20,40,20]:60);
+  const bid=bidFor(G.picked,G.opened);
+  $("toast").textContent=["💔 空房！买家们摇头了","😬 生包，价格跳水","💛 有肉，中规中矩","🧡 饱满！买家开始抢了","👑 报恩大肉！全场沸腾"][q];
+  $("bidPrice").textContent="¥"+bid;
+  const top=BUYERS[(hashSeed(G.seed)+G.opened.length)%BUYERS.length];
+  $("buyers").innerHTML=top+" 出价 <b>¥"+bid+"</b>"+(G.opened.length<5?"<br>还剩 "+(5-G.opened.length)+" 房没开——继续开，涨还是跌？":"<br>五房全开，价格定格！");
+  $("sellBtn").disabled=false;
+  $("sellBtn").textContent="💰 ¥"+bid+" 出手！";
+  renderWindows();
+  if(G.opened.length===5)setTimeout(()=>sell(true),900);
+}
+function sell(auto){
+  const bid=bidFor(G.picked,G.opened), truth=trueValue(G.picked);
+  G.sold=bid;
+  let rec={best:0,games:0,earn:0};try{rec=JSON.parse(localStorage.getItem("liulian-rec")||JSON.stringify(rec))}catch(e){}
+  rec.games++;rec.earn+=bid;rec.best=Math.max(rec.best,bid);
+  localStorage.setItem("liulian-rec",JSON.stringify(rec));
+  const ratio=truth?bid/truth:1;
+  $("game").classList.add("hidden");$("end").classList.remove("hidden");
+  $("endTitle").textContent=bid>=220?"👑 报恩榴莲！":bid>=130?"🧡 挑得漂亮":bid>=60?"💛 小赚一笔":"😬 这颗亏了眼力";
+  $("endStats").innerHTML="成交价 <b>¥"+bid+"</b> · 开了 "+G.opened.length+" 房出手<br>这颗榴莲真实价值 ¥"+truth+
+    (bid>truth?"<br>🎉 你卖得比真值还高，买家替你承担了风险":"<br>再多开一房，"+(truth>bid?"本可以多卖 ¥"+(truth-bid):"也卖不到更高了"))+
+    "<br>累计挑了 "+rec.games+" 颗 · 总成交 ¥"+rec.earn+" · 单颗最高 ¥"+rec.best;
+}
+$("sellBtn").onclick=()=>sell(false);
+$("againBtn").onclick=()=>newRound(false);
+$("startBtn").onclick=()=>newRound(true);
+$("shareBtn").onclick=async()=>{
+  const grid=G.picked.rooms.map(q=>["⬛","⬜","🟨","🟧","👑"][q]).join("");
+  const txt=`🌰开榴莲 ${today} 成交¥${G.sold}（开了${G.opened.length}房出手）\n${grid}\n同一批榴莲，你敢开到第几房？`;
+  try{await navigator.clipboard.writeText(txt);$("shareBtn").textContent="✓ 已复制，去微信粘贴给朋友"}
+  catch(e){prompt("复制这段发给朋友：",txt)}
+};
+$("peekBtn").onclick=()=>{
+  const closed=G.picked.rooms.map((q,i)=>i).filter(i=>!G.opened.includes(i));
+  if(!closed.length)return;
+  showAd(()=>{G.peeked=closed[Math.floor(Math.random()*closed.length)];renderWindows();
+    $("toast").textContent="🔦 已透视一房，看准了再开";});
+};
+function showAd(cb){
+  adCb=cb;$("adModal").classList.add("show");$("adClaim").classList.add("hidden");
+  let n=3;$("adCount").textContent=n;
+  const iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);$("adCount").textContent="0";$("adClaim").classList.remove("hidden")}else $("adCount").textContent=n},1000);
+  $("adClaim").onclick=()=>{$("adModal").classList.remove("show");G.ads++;cb&&cb()};
+  $("adCancel").onclick=()=>$("adModal").classList.remove("show");
+}
+try{const rec=JSON.parse(localStorage.getItem("liulian-rec")||"null");
+  if(rec&&rec.games)$("home").textContent="🏆 已挑 "+rec.games+" 颗 · 总成交 ¥"+rec.earn+" · 最高 ¥"+rec.best;}catch(e){}
+</script></body></html>
