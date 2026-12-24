@@ -38,6 +38,8 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
  border:2px solid rgba(255,255,255,.9);box-shadow:0 5px 10px rgba(90,60,20,.28),inset 0 -6px 10px rgba(0,0,0,.10)}
 .cell .bubble::after{content:"✦";position:absolute;top:3px;right:7px;font-size:13px;color:rgba(255,255,255,.95);text-shadow:0 0 4px #fff}
 .cell .ic{font-size:38px;line-height:1;filter:saturate(1.45) contrast(1.05) drop-shadow(0 2px 2px rgba(0,0,0,.22));transform:translateY(1px)}
+.cell .pic{width:50px;height:50px;object-fit:contain;filter:saturate(1.15) drop-shadow(0 3px 3px rgba(0,0,0,.25));pointer-events:none}
+.need .pic{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
 .cell .nm{margin-top:1px;font-size:13px;font-weight:800;color:#4a3d28;background:rgba(255,253,247,.92);border-radius:999px;padding:0 7px;line-height:1.5;box-shadow:0 1px 3px rgba(90,60,20,.2)}
 .cell:active .bubble{transform:scale(.9)}
 .cell.gone{display:none}
@@ -131,14 +133,14 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
 <script>
 /*__CORE_START__*/
 const ITEMS=[
- {n:"西兰花",i:"🥦",f:"蔬菜"},{n:"胡萝卜",i:"🥕",f:"根茎"},{n:"玉米",i:"🌽",f:"蔬菜"},{n:"茄子",i:"🍆",f:"蔬菜"},
- {n:"番茄",i:"🍅",f:"蔬菜"},{n:"土豆",i:"🥔",f:"根茎"},{n:"洋葱",i:"🧅",f:"根茎"},{n:"大蒜",i:"🧄",f:"根茎"},
- {n:"辣椒",i:"🌶️",f:"蔬菜"},{n:"黄瓜",i:"🥒",f:"蔬菜"},{n:"红薯",i:"🍠",f:"根茎"},{n:"花生",i:"🥜",f:"坚果"},
- {n:"板栗",i:"🌰",f:"坚果"},{n:"蘑菇",i:"🍄",f:"菌菇"},{n:"牛油果",i:"🥑",f:"水果"},{n:"柠檬",i:"🍋",f:"水果"},
- {n:"苹果",i:"🍎",f:"水果"},{n:"香蕉",i:"🍌",f:"水果"},{n:"葡萄",i:"🍇",f:"水果"},{n:"西瓜",i:"🍉",f:"水果"},
- {n:"桃子",i:"🍑",f:"水果"},{n:"梨",i:"🍐",f:"水果"},{n:"菠萝",i:"🍍",f:"水果"},{n:"芒果",i:"🥭",f:"水果"},
- {n:"草莓",i:"🍓",f:"水果"},{n:"樱桃",i:"🍒",f:"水果"},{n:"鸡蛋",i:"🥚",f:"蛋奶"},{n:"牛奶",i:"🥛",f:"蛋奶"},
- {n:"面包",i:"🍞",f:"主食"},{n:"奶酪",i:"🧀",f:"蛋奶"}
+ {n:"西兰花",s:"Broccoli/broccoli",i:"🥦",f:"蔬菜"},{n:"胡萝卜",s:"Carrot/carrot",i:"🥕",f:"根茎"},{n:"玉米",s:"Ear of corn/ear_of_corn",i:"🌽",f:"蔬菜"},{n:"茄子",s:"Eggplant/eggplant",i:"🍆",f:"蔬菜"},
+ {n:"番茄",s:"Tomato/tomato",i:"🍅",f:"蔬菜"},{n:"土豆",s:"Potato/potato",i:"🥔",f:"根茎"},{n:"洋葱",s:"Onion/onion",i:"🧅",f:"根茎"},{n:"大蒜",s:"Garlic/garlic",i:"🧄",f:"根茎"},
+ {n:"辣椒",s:"Hot pepper/hot_pepper",i:"🌶️",f:"蔬菜"},{n:"黄瓜",s:"Cucumber/cucumber",i:"🥒",f:"蔬菜"},{n:"红薯",s:"Roasted sweet potato/roasted_sweet_potato",i:"🍠",f:"根茎"},{n:"花生",s:"Peanuts/peanuts",i:"🥜",f:"坚果"},
+ {n:"板栗",s:"Chestnut/chestnut",i:"🌰",f:"坚果"},{n:"蘑菇",s:"Brown mushroom/brown_mushroom",i:"🍄",f:"菌菇"},{n:"牛油果",s:"Avocado/avocado",i:"🥑",f:"水果"},{n:"柠檬",s:"Lemon/lemon",i:"🍋",f:"水果"},
+ {n:"苹果",s:"Red apple/red_apple",i:"🍎",f:"水果"},{n:"香蕉",s:"Banana/banana",i:"🍌",f:"水果"},{n:"葡萄",s:"Grapes/grapes",i:"🍇",f:"水果"},{n:"西瓜",s:"Watermelon/watermelon",i:"🍉",f:"水果"},
+ {n:"桃子",s:"Peach/peach",i:"🍑",f:"水果"},{n:"梨",s:"Pear/pear",i:"🍐",f:"水果"},{n:"菠萝",s:"Pineapple/pineapple",i:"🍍",f:"水果"},{n:"芒果",s:"Mango/mango",i:"🥭",f:"水果"},
+ {n:"草莓",s:"Strawberry/strawberry",i:"🍓",f:"水果"},{n:"樱桃",s:"Cherries/cherries",i:"🍒",f:"水果"},{n:"鸡蛋",s:"Egg/egg",i:"🥚",f:"蛋奶"},{n:"牛奶",s:"Glass of milk/glass_of_milk",i:"🥛",f:"蛋奶"},
+ {n:"面包",s:"Bread/bread",i:"🍞",f:"主食"},{n:"奶酪",s:"Cheese wedge/cheese_wedge",i:"🧀",f:"蛋奶"}
 ];
 function hashSeed(s){let h=2166136261;for(let k=0;k<s.length;k++){h^=s.charCodeAt(k);h=Math.imul(h,16777619)}return h>>>0}
 function rng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -212,17 +214,23 @@ function newGame(mode){
   timerInt=setInterval(()=>{if(!G.paused&&!G.over){G.elapsed=(Date.now()-G.startAt)/1000;$("timer").textContent=Math.floor(G.elapsed)}},200);
 }
 function leftTotal(){return G.needs.reduce((s,x)=>s+(x.need-x.got),0)}
+/* 微软 Fluent Emoji 3D（MIT 授权），CDN 引用，加载失败回退 emoji */
+function iconHTML(it,cls){
+  if(!it.s)return `<span class="ic">${it.i}</span>`;
+  const url="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/"+encodeURIComponent(it.s.split("/")[0])+"/3D/"+it.s.split("/")[1]+"_3d.png";
+  return `<img class="${cls}" src="${url}" alt="${it.n}" loading="lazy" onerror="this.outerHTML='<span class=ic>${it.i}</span>'">`;
+}
 const FAM_BG={"蔬菜":"linear-gradient(145deg,#d9f7c4,#8fe388)","根茎":"linear-gradient(145deg,#ffe9c4,#ffb56b)","水果":"linear-gradient(145deg,#ffe0ec,#ff9ec4)","菌菇":"linear-gradient(145deg,#f3e2ff,#c9a7eb)","坚果":"linear-gradient(145deg,#ffe8c9,#e0aa6e)","蛋奶":"linear-gradient(145deg,#fff6d8,#ffd970)","主食":"linear-gradient(145deg,#ffe9d2,#f4b183)"};
 function render(){
   $("needList").innerHTML=G.needs.map(x=>
-    `<span class="need ${x.got>=x.need?"done":""}"><span class="ic">${x.item.i}</span>${x.item.n}<span class="cnt">${x.got}/${x.need}${x.got>=x.need?" ✓ 买齐":""}</span></span>`).join("");
+    `<span class="need ${x.got>=x.need?"done":""}">${iconHTML(x.item,"pic")}${x.item.n}<span class="cnt">${x.got}/${x.need}${x.got>=x.need?" ✓ 买齐":""}</span></span>`).join("");
   $("leftN").textContent=leftTotal();
   $("wrongN").textContent=G.wrong;
   const grid=$("grid");
   if(grid.children.length!==G.cells.length||grid.dataset.seed!==G.seed+G.level){
     grid.dataset.seed=G.seed+G.level;
     grid.innerHTML=G.cells.map((c,idx)=>
-      `<button class="cell" data-idx="${idx}"><span class="bubble"><span class="ic">${c.item.i}</span></span><span class="nm">${c.item.n}</span></button>`).join("");
+      `<button class="cell" data-idx="${idx}"><span class="bubble">${iconHTML(c.item,"pic")}</span><span class="nm">${c.item.n}</span></button>`).join("");
     grid.querySelectorAll(".cell").forEach(el=>el.onclick=()=>pick(+el.dataset.idx));
   }
   G.cells.forEach((c,idx)=>{
