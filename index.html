@@ -42,7 +42,7 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
 .cell:active .bubble{transform:scale(.9)}
 .cell.gone{display:none}
 .cell.hint .bubble{box-shadow:0 0 0 4px rgba(231,76,60,.75),0 5px 10px rgba(90,60,20,.28)}
-@keyframes wiggle{0%,100%{transform:translate(0,0) rotate(var(--rot))}25%{transform:translate(1.5px,-3px) rotate(calc(var(--rot) + 2.5deg))}55%{transform:translate(-1.5px,1px) rotate(calc(var(--rot) - 2deg))}80%{transform:translate(1px,-1.5px) rotate(var(--rot))}}
+@keyframes wiggle{0%,100%{transform:rotate(var(--rot))}50%{transform:rotate(calc(var(--rot) + 1.6deg))}}
 .tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
 .tool{padding:11px 2px;font-size:14px;font-weight:700;background:#fdf3d8;border:1.5px solid #ecd28a;color:#7a5c00}
 .tool:disabled{opacity:.45}
@@ -185,15 +185,17 @@ function newGame(mode){
   const lv=genLevel(seedStr,level);
   const pr=rng(hashSeed(seedStr+"|pile|"+level));
   const rows=Math.ceil(lv.cells.length/5);
+  const spacing=78/rows;
   const cells=lv.cells.map((it,idx)=>{
-    const col=idx%5,row=Math.floor(idx/5);
-    return{item:it,gone:false,
+    const col=idx%5,rowFromTop=Math.floor(idx/5);
+    const stack=rows-1-rowFromTop;
+    return{item:it,gone:false,col:col,stack:stack,
       x:Math.min(88,Math.max(12,(col+0.5)/5*100+(pr()*8-4))),
-      y:Math.min(90,Math.max(10,(row+0.5)/rows*100+(pr()*6-3))),
+      y:89-stack*spacing+(pr()*2-1),
       rot:(pr()*14-7).toFixed(1)+"deg",
       delay:(-pr()*2.6).toFixed(2)+"s",
       dur:(2.2+pr()*1.1).toFixed(2)+"s",
-      z:row*5+col};
+      z:stack*5+col};
   });
   G={mode:mode,level:level,seed:seedStr,rows:rows,needs:lv.needs,cells:cells,
      capacity:lv.capacity,needTotal:lv.needTotal,basket:[],wrong:0,wrongKinds:[],ads:0,hintUsed:false,
@@ -246,17 +248,17 @@ function pick(idx){
   const c=G.cells[idx];if(c.gone)return;
   if(G.firstClickMs===null)G.firstClickMs=Date.now()-G.startAt;
   c.gone=true;
-  /* 抓大鹅式下落：同列上方的食材掉下来填坑，带随机横移与转角；邻居被震一下 */
-  const spacing=100/G.rows;
+  /* 重力堆叠：同列上方的食材整列落下、贴底重新堆好，不悬空；带随机横移与转角，邻居被震一下 */
+  const spacing=78/G.rows;
   G.cells.forEach(o=>{
     if(o.gone||o===c)return;
-    if(Math.abs(o.x-c.x)<13&&o.y<c.y-2){
-      o.y=Math.min(90,o.y+spacing*(0.88+Math.random()*0.2));
+    if(o.col===c.col&&o.stack>c.stack){
+      o.stack--;
+      o.y=89-o.stack*spacing+(Math.random()*2-1);
       o.x=Math.min(88,Math.max(12,o.x+(Math.random()*7-3.5)));
       o.rot=(Math.random()*16-8).toFixed(1)+"deg";
-      o.z+=5;o.jolt=true;
-    }else if(Math.abs(o.x-c.x)<26&&Math.abs(o.y-c.y)<spacing*1.2){
-      o.x=Math.min(88,Math.max(12,o.x+(Math.random()*4-2)));
+      o.z=o.stack*5+o.col;o.jolt=true;
+    }else if(Math.abs(o.col-c.col)===1&&Math.abs(o.stack-c.stack)<=1){
       o.rot=(Math.random()*16-8).toFixed(1)+"deg";
       o.jolt=true;
     }
@@ -304,8 +306,8 @@ $("shuffleBtn").onclick=()=>{
   showAd(()=>{
     const alive=G.cells.filter(c=>!c.gone);
     const r=rng(hashSeed("shuffle-"+Date.now()));
-    const spots=shuffled(alive.map(c=>({x:c.x,y:c.y,z:c.z})),r);
-    alive.forEach((c,k)=>{c.x=spots[k].x;c.y=spots[k].y;c.z=spots[k].z});
+    const spots=shuffled(alive.map(c=>({x:c.x,y:c.y,z:c.z,col:c.col,stack:c.stack})),r);
+    alive.forEach((c,k)=>{c.x=spots[k].x;c.y=spots[k].y;c.z=spots[k].z;c.col=spots[k].col;c.stack=spots[k].stack;c.jolt=true});
     render();setToast("菜摊重排完成","good");
   });
 };
