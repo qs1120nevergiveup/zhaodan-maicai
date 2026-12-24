@@ -43,9 +43,10 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
 .cell .nm{margin-top:1px;font-size:13px;font-weight:800;color:#4a3d28;background:rgba(255,253,247,.92);border-radius:999px;padding:0 7px;line-height:1.5;box-shadow:0 1px 3px rgba(90,60,20,.2)}
 .cell:active .bubble{transform:scale(.9)}
 .cell.gone{display:none}
+.cell.noname .nm{display:none}
 .cell.hint .bubble{box-shadow:0 0 0 4px rgba(231,76,60,.75),0 5px 10px rgba(90,60,20,.28)}
 @keyframes wiggle{0%,100%{transform:rotate(var(--rot))}50%{transform:rotate(calc(var(--rot) + 1.6deg))}}
-.tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+.tools{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin:10px 0}
 .tool{padding:11px 2px;font-size:14px;font-weight:700;background:#fdf3d8;border:1.5px solid #ecd28a;color:#7a5c00}
 .tool:disabled{opacity:.45}
 .tool small{display:block;font-size:11px;font-weight:400;color:#a8894a}
@@ -79,13 +80,14 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
 
   <div id="startScreen" class="card">
     <div class="rule" id="ruleText">照着清单，从菜摊里<b>只买清单上的菜</b>，买齐就赢。<br>买错的菜<b>占篮子格、拿不出来</b>，篮子装满还没买齐就输。</div>
+    <div id="homeStats" style="text-align:center;color:#8a6d2f;font-size:14px;margin:6px 0"></div>
     <button class="primary" id="startBtn">开始买菜</button>
     <button class="ghost" id="practiceBtn">先练一局（不计时成绩）</button>
     <div class="foot">试玩版：广告为模拟，不产生真实广告。<br>你的试玩数据只存在这台手机里，可在结算页导出。</div>
   </div>
 
   <div id="gameScreen" class="hidden">
-    <div class="topbar"><span id="dateLabel"></span><span>用时 <b id="timer">0</b> 秒</span><span>买错 <b id="wrongN">0</b></span></div>
+    <div class="topbar"><span id="dateLabel"></span><span>用时 <b id="timer">0</b> 秒</span><span>买错 <b id="wrongN">0</b></span><button id="soundBtn" style="background:none;border:none;font-size:18px;padding:0">🔊</button></div>
     <div class="toast" id="toast"></div>
     <div class="main">
       <aside class="side">
@@ -97,7 +99,8 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
     <div class="tools">
       <button class="tool" id="hintBtn">💡 提示一下<small id="hintSub">看广告</small></button>
       <button class="tool" id="addBtn">🧺 加两格<small>看广告</small></button>
-      <button class="tool" id="shuffleBtn">🫨 颠一下菜摊<small>免费颠</small></button>
+      <button class="tool" id="shuffleBtn">🫨 颠一下<small>免费颠</small></button>
+      <button class="tool" id="askBtn">🧑‍🌾 问摊主<small>看广告·显名5秒</small></button>
     </div>
     <div class="card">
       <div class="basket-title">我的菜篮 <b id="basketN"></b> · 买错的菜也占格</div>
@@ -146,6 +149,9 @@ function hashSeed(s){let h=2166136261;for(let k=0;k<s.length;k++){h^=s.charCodeA
 function rng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function shuffled(arr,r){const a=arr.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
 /* 关卡生成：构造即可解——摊面必含清单全部份数；干扰优先同家族（逻辑像），图标互不重复 */
+
+/* 混淆表（吸收 Kimi 版）：清单里有 X，摊面优先混入长得像的 Y */
+const CONFUSE={"番茄":["苹果","草莓","桃子"],"苹果":["番茄","桃子","梨"],"土豆":["红薯","板栗","鸡蛋"],"红薯":["土豆","胡萝卜"],"鸡蛋":["土豆","柠檬","板栗"],"柠檬":["鸡蛋","芒果","梨"],"桃子":["苹果","芒果"],"芒果":["桃子","柠檬"],"草莓":["樱桃","番茄"],"樱桃":["草莓","葡萄"],"葡萄":["樱桃"],"西瓜":["菠萝"],"菠萝":["玉米","西瓜"],"玉米":["菠萝","香蕉"],"香蕉":["玉米","柠檬"],"西兰花":["黄瓜"],"黄瓜":["西兰花","茄子"],"茄子":["葡萄","牛油果"],"牛油果":["茄子","梨"],"梨":["柠檬","苹果"],"胡萝卜":["辣椒","红薯"],"辣椒":["胡萝卜","草莓"],"洋葱":["大蒜","蘑菇"],"大蒜":["洋葱","蘑菇"],"蘑菇":["洋葱","板栗"],"板栗":["土豆","蘑菇"],"花生":["板栗"],"牛奶":["奶酪"],"奶酪":["牛奶","柠檬"],"面包":["土豆","板栗"]};
 function genLevel(seedStr,level){
   const r=rng(hashSeed(seedStr+"|"+level));
   const kinds=level===1?4:(level===2?5:6);
@@ -159,7 +165,9 @@ function genLevel(seedStr,level){
   const rest=pool.slice(kinds);
   const sameFam=rest.filter(it=>needFams.has(it.f));
   const otherFam=rest.filter(it=>!needFams.has(it.f));
-  const distractors=shuffled(sameFam,r).concat(shuffled(otherFam,r));
+  const confuseNames=new Set();needs.forEach(x=>(CONFUSE[x.item.n]||[]).forEach(n=>confuseNames.add(n)));
+  const confuse=rest.filter(it=>confuseNames.has(it.n));
+  const distractors=shuffled(confuse,r).concat(shuffled(sameFam.filter(it=>!confuseNames.has(it.n)),r)).concat(shuffled(otherFam,r));
   const cells=[];
   needs.forEach(x=>{for(let k=0;k<x.need;k++)cells.push(x.item)});
   let di=0;
@@ -220,6 +228,17 @@ function iconHTML(it,cls){
   const url="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/"+encodeURIComponent(it.s.split("/")[0])+"/3D/"+it.s.split("/")[1]+"_3d.png";
   return `<img class="${cls}" src="${url}" alt="${it.n}" loading="lazy" onerror="this.outerHTML='<span class=ic>${it.i}</span>'">`;
 }
+
+/* WebAudio 合成音效（吸收 Gemini 版），零音频文件 */
+let audioCtx=null,soundOn=true;
+function ensureAudio(){if(!soundOn)return null;if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC()}if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});return audioCtx}
+function tone(f,d,type,vol,delay,fEnd){const ctx=ensureAudio();if(!ctx)return;const now=ctx.currentTime+(delay||0);const o=ctx.createOscillator(),g=ctx.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,now);if(fEnd)o.frequency.exponentialRampToValueAtTime(fEnd,now+d);g.gain.setValueAtTime(0.001,now);g.gain.linearRampToValueAtTime(vol||0.12,now+0.012);g.gain.exponentialRampToValueAtTime(0.001,now+d);o.connect(g);g.connect(ctx.destination);o.start(now);o.stop(now+d+0.02)}
+const SFX={good(c){const b=520+Math.min(c,6)*45;tone(b,0.11,"triangle",0.13,0,b*1.25);tone(b*1.5,0.14,"sine",0.09,0.05)},
+bad(){tone(190,0.22,"sawtooth",0.1,0,120)},
+shuffle(){tone(260,0.08,"triangle",0.09,0,420);tone(360,0.08,"triangle",0.08,0.06,220)},
+win(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,0.22,"triangle",0.12,i*0.09))},
+lose(){[330,277.18,220].forEach((f,i)=>tone(f,0.24,"sawtooth",0.08,i*0.12))},
+hint(){tone(880,0.18,"sine",0.1,0,1174)}};
 const FAM_BG={"蔬菜":"linear-gradient(145deg,#d9f7c4,#8fe388)","根茎":"linear-gradient(145deg,#ffe9c4,#ffb56b)","水果":"linear-gradient(145deg,#ffe0ec,#ff9ec4)","菌菇":"linear-gradient(145deg,#f3e2ff,#c9a7eb)","坚果":"linear-gradient(145deg,#ffe8c9,#e0aa6e)","蛋奶":"linear-gradient(145deg,#fff6d8,#ffd970)","主食":"linear-gradient(145deg,#ffe9d2,#f4b183)"};
 function render(){
   $("needList").innerHTML=G.needs.map(x=>
@@ -235,7 +254,7 @@ function render(){
   }
   G.cells.forEach((c,idx)=>{
     const el=grid.children[idx];
-    el.className="cell"+(c.gone?" gone":"")+(c.jolt?" jolt":"");
+    el.className="cell"+(c.gone?" gone":"")+(c.jolt?" jolt":"")+((G.level>=2&&!G.namesShown)?" noname":"");
     el.style.left=c.x+"%";el.style.top=c.y+"%";el.style.zIndex=c.z;
     el.style.setProperty("--rot",c.rot);
     el.style.setProperty("--bg",FAM_BG[c.item.f]||"#eee");
@@ -284,10 +303,10 @@ function pick(idx){
   if(need){
     need.got++;G.basket.push({item:c.item,wrong:false});
     G.combo=(G.combo||0)+1;G.maxCombo=Math.max(G.maxCombo||0,G.combo);
-    if(navigator.vibrate)navigator.vibrate(15);
+    if(navigator.vibrate)navigator.vibrate(15);SFX.good(G.combo);flyToBasket(idx);
     setToast(c.item.n+" 买对了 ✓"+(G.combo>=3?" 🔥连对"+G.combo:""),"good");
   }else{
-    G.combo=0;if(navigator.vibrate)navigator.vibrate([40,40,40]);
+    G.combo=0;if(navigator.vibrate)navigator.vibrate([40,40,40]);SFX.bad();
     const onList=G.needs.some(x=>x.item.n===c.item.n);
     const sameFam=G.needs.some(x=>x.item.f===c.item.f);
     G.wrongKinds.push(onList?"overbuy":(sameFam?"same_family":"unrelated"));
@@ -323,7 +342,7 @@ $("hintBtn").onclick=()=>{
 $("addBtn").onclick=()=>{if(!G.over)showAd(()=>{G.capacity+=2;render();setToast("篮子加了两格","good")})};
 $("shuffleBtn").onclick=()=>{
   if(G.over)return;
-  if(navigator.vibrate)navigator.vibrate(60);
+  if(navigator.vibrate)navigator.vibrate(60);SFX.shuffle();
   (()=>{
     const alive=G.cells.filter(c=>!c.gone);
     const r=rng(hashSeed("shuffle-"+Date.now()));
@@ -332,7 +351,25 @@ $("shuffleBtn").onclick=()=>{
     render();setToast("颠了一下，看看压在下面的","good");
   });
 };
+
+function flyToBasket(idx){
+  const el=document.querySelector('.cell[data-idx="'+idx+'"] .bubble');
+  const basket=$("basket");if(!el||!basket)return;
+  const r1=el.getBoundingClientRect(),r2=basket.getBoundingClientRect();
+  const ghost=el.cloneNode(true);
+  ghost.style.cssText="position:fixed;left:"+r1.left+"px;top:"+r1.top+"px;width:"+r1.width+"px;height:"+r1.height+"px;z-index:99;pointer-events:none;margin:0";
+  document.body.appendChild(ghost);
+  ghost.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+(r2.left+r2.width/2-r1.left-r1.width/2)+"px,"+(r2.top-r1.top)+"px) scale(.35)",opacity:.7}],{duration:450,easing:"cubic-bezier(.3,.7,.4,1)"}).onfinish=()=>ghost.remove();
+}
+$("askBtn").onclick=()=>{
+  if(G.over)return;
+  if(G.level<2){setToast("第1关名字都在，认菜就行","good");return}
+  showAd(()=>{G.namesShown=true;SFX.hint();render();setToast("摊主：名字都给你标出来了，5秒！","good");
+    setTimeout(()=>{G.namesShown=false;render()},5000)});
+};
+$("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊":"🔇";if(soundOn)SFX.hint()};
 function endGame(won){
+  if(won)SFX.win();else SFX.lose();
   G.over=true;G.won=won;clearInterval(timerInt);
   G.elapsed=(Date.now()-G.startAt)/1000;
   saveRecord();
@@ -347,7 +384,8 @@ function endGame(won){
     if(!col.includes(todayStr+" "+badge)){col.push(todayStr+" "+badge);localStorage.setItem("zhaodan-collection",JSON.stringify(col))}
     collectLine="<br>🎁 今日限定「"+badge+"」已收入菜篮图鉴（共 "+col.length+" 款）";
   }
-  $("endTitle").textContent=won?"🎉 买齐啦！":"🧺 篮子装满啦";
+  const stars=won?(G.wrong===0&&G.elapsed<65?3:(G.wrong<=2?2:1)):0;
+  $("endTitle").textContent=won?("🎉 买齐啦！ "+"⭐".repeat(stars)+"☆".repeat(3-stars)):"🧺 篮子装满啦";
   $("endStats").innerHTML=(won?pickLine(praises):pickLine(taunts))+"<br>"+
     (won?"":"只差 <b>"+leftTotal()+"</b> 份就买齐了（进度 "+Math.round((G.needTotal-leftTotal())/G.needTotal*100)+"%）<br>")+
     "用时 <b>"+Math.round(G.elapsed)+"</b> 秒 · 买错 <b>"+G.wrong+"</b> 次"+(G.maxCombo>=3?" · 🔥最高连对 <b>"+G.maxCombo+"</b>":"")+" · 看广告 <b>"+G.ads+"</b> 次"+
@@ -408,6 +446,19 @@ $("exportBtn").onclick=()=>{
 $("startBtn").onclick=()=>newGame("daily");
 $("practiceBtn").onclick=()=>newGame("practice");
 $("footNote").textContent="";
+</script>
+
+<script>
+(function(){
+  try{
+    const recs=JSON.parse(localStorage.getItem("zhaodan_records")||"[]");
+    const col=JSON.parse(localStorage.getItem("zhaodan-collection")||"[]");
+    const days=new Set(recs.map(r=>String(r.ts||"").slice(0,10))).size;
+    const wins=recs.filter(r=>r.won);
+    const best=wins.length?Math.min.apply(null,wins.map(r=>r.elapsed_s||9999)):null;
+    if(recs.length)document.getElementById("homeStats").textContent="🏅 挑战 "+days+" 天"+(best?" · 最佳用时 "+Math.round(best)+" 秒":"")+" · 菜篮图鉴 "+col.length+" 款";
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
