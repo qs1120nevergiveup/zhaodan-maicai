@@ -81,7 +81,7 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
   <div id="startScreen" class="card">
     <div class="rule" id="ruleText">照着清单，从菜摊里<b>只买清单上的菜</b>，买齐就赢。<br>买错的菜<b>占篮子格、拿不出来</b>，篮子装满还没买齐就输。</div>
     <div id="homeStats" style="text-align:center;color:#8a6d2f;font-size:14px;margin:6px 0"></div>
-    <button class="primary" id="startBtn">开始买菜</button>
+    <button class="primary" id="startBtn">开始今日单（全国同题）</button>
     <button class="ghost" id="practiceBtn">先练一局（不计时成绩）</button>
     <div class="foot">试玩版：广告为模拟，不产生真实广告。<br>你的试玩数据只存在这台手机里，可在结算页导出。</div>
   </div>
@@ -438,7 +438,9 @@ $("exportBtn").onclick=()=>{
   a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
   a.download="照单买菜试玩数据.csv";a.click();
 };
-$("startBtn").onclick=()=>newGame("daily");
+function playedDailyToday(){try{return JSON.parse(localStorage.getItem("zhaodan_records")||"[]").some(r=>r.mode==="daily"&&String(r.ts||"").slice(0,10)===new Date().toLocaleDateString("sv-SE"))}catch(e){return false}}
+if(playedDailyToday())$("startBtn").textContent="🎲 随机新单（今日单已打过）";
+$("startBtn").onclick=()=>newGame(playedDailyToday()?"practice":"daily");
 $("practiceBtn").onclick=()=>newGame("practice");
 $("footNote").textContent="";
 </script>
