@@ -82,19 +82,52 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
 .adbox{background:#222;color:#fff;border-radius:14px;padding:34px 12px;font-size:16px;line-height:1.8}
 .foot{font-size:12px;color:#a3987d;text-align:center;margin-top:14px;line-height:1.7}
 .hidden{display:none!important}
+
+/* ===== v21 菜摊场景首页 ===== */
+body{background:linear-gradient(180deg,#a8dcff 0,#dff3ff 30%,#f7ecd2 62%,#e8c98f 100%);min-height:100vh}
+.awning{height:54px;margin:0 -12px;background:repeating-linear-gradient(90deg,#2e9e5b 0 44px,#fff8e6 44px 88px);border-bottom:6px solid #1e7a43;border-radius:0 0 50% 50%/0 0 22px 22px;box-shadow:0 6px 12px rgba(60,90,40,.25);position:relative;z-index:2}
+.signboard{margin:-8px auto 0;max-width:360px;background:linear-gradient(180deg,#8a5a2b,#6e441e);color:#ffe9b8;border:4px solid #54340f;border-radius:16px;padding:12px 10px 10px;text-align:center;box-shadow:0 8px 16px rgba(80,50,10,.35);position:relative;z-index:3}
+.signboard h1{margin:0;font-size:34px;letter-spacing:6px;color:#ffe9b8;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.signboard .sub{color:#f5d492;margin:4px 0 0;font-weight:700}
+.stall-scene{position:relative;margin:14px 0 0;background:linear-gradient(180deg,#bfe3ff 0,#e8f7d9 46%,#f3dfae 47%,#deb877 100%);border:3px solid #b98d4f;border-radius:20px;overflow:hidden;padding:18px 10px 0;box-shadow:inset 0 -18px 28px rgba(160,110,40,.25),0 6px 14px rgba(90,60,20,.18)}
+.stall-scene::before{content:"🥬 新 鲜 菜 摊 🍅";display:block;text-align:center;font-size:19px;font-weight:900;letter-spacing:4px;color:#2e7a43;text-shadow:0 2px 0 rgba(255,255,255,.8);margin-bottom:8px}
+.veg-pile{display:flex;justify-content:center;align-items:flex-end;gap:2px;font-size:52px;line-height:1.05;filter:drop-shadow(0 5px 5px rgba(90,60,20,.3))}
+.veg-pile span{animation:bob 2.4s ease-in-out infinite}
+.veg-pile span:nth-child(2n){animation-delay:-.8s;font-size:62px}
+.veg-pile span:nth-child(3n){animation-delay:-1.5s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+.counter{height:34px;margin:8px -10px 0;background:repeating-linear-gradient(90deg,#a06a33 0 58px,#8a5a2b 58px 60px),linear-gradient(180deg,#b57f42,#8a5a2b);border-top:6px solid #6e441e;box-shadow:0 -3px 8px rgba(80,50,10,.25)}
+.boss-row{display:flex;align-items:center;gap:10px;margin:14px 2px 0;text-align:left}
+.boss-row .face{font-size:46px;filter:drop-shadow(0 4px 4px rgba(90,60,20,.3))}
+.boss-bubble{flex:1;background:#fff;border:2px solid #e5dcc4;border-radius:16px;padding:10px 14px;font-size:16px;font-weight:700;line-height:1.55;position:relative}
+.boss-bubble::before{content:"";position:absolute;left:-10px;top:22px;border:6px solid transparent;border-right-color:#fff}
+.boss-bubble b{color:#c0392b}
+.plaques{display:flex;gap:8px;margin:14px 0 0}
+.plaque{flex:1;background:linear-gradient(180deg,#fff8e6,#f7e7bd);border:2px solid #d9b96a;border-radius:14px;padding:9px 4px;text-align:center;font-size:13px;color:#8a6d2f;font-weight:700;line-height:1.5}
+.plaque b{display:block;font-size:19px;color:#5b4510}
+#startScreen{background:transparent;border:none;box-shadow:none;padding:0}
+#startBtn{background:linear-gradient(180deg,#37b96a,#1e7a43);border:3px solid #145c31;border-radius:18px;padding:19px;font-size:22px;box-shadow:0 7px 0 #145c31,0 12px 18px rgba(30,90,50,.35);margin-top:16px}
+#startBtn:active{transform:translateY(5px);box-shadow:0 2px 0 #145c31}
+#practiceBtn{background:rgba(255,253,247,.9);border:2px solid #d9c48f;border-radius:16px;font-weight:700}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1 id="title">🧺 照单买菜</h1>
-  <div class="sub" id="subtitle">今日清单 · 全国同题</div>
+  <div class="awning"></div>
+  <div class="signboard"><h1 id="title">🧺 照单买菜</h1><div class="sub" id="subtitle">今日清单 · 全国同题</div></div>
 
-  <div id="startScreen" class="card">
-    <div class="rule" id="ruleText">照单买菜：<b>只有最上面一层能拿</b>，压住的菜先清上面的。<br>挡路/拿错的进<b>暂存柜</b>（满了输，凑齐3样同类打包清走），同菜价格不同，<b>预算内买齐</b>赚小费。</div>
-    <div id="homeStats" style="text-align:center;color:#8a6d2f;font-size:14px;margin:6px 0"></div>
+  <div id="startScreen">
+    <div class="stall-scene">
+      <div class="veg-pile"><span>🥦</span><span>🍅</span><span>🌽</span><span>🍆</span><span>🥕</span><span>🍓</span></div>
+      <div class="counter"></div>
+    </div>
+    <div class="boss-row"><div class="face">🧑‍🌾</div>
+      <div class="boss-bubble" id="ruleText">照单买菜：<b>只有最上面一层能拿</b>，压住的先清上面。挡路的进<b>暂存柜</b>，凑齐3样同类打包清走。<b>预算内买齐</b>，顾客给小费！</div>
+    </div>
+    <div class="plaques" id="homePlaques"></div>
+    <div id="homeStats" class="hidden"></div>
     <button class="primary" id="startBtn">开始今日单（全国同题）</button>
     <button class="ghost" id="practiceBtn">先练一局（不计时成绩）</button>
-    <div class="foot">试玩版：广告为模拟，不产生真实广告。<br>你的试玩数据只存在这台手机里，可在结算页导出。</div>
   </div>
 
   <div id="gameScreen" class="hidden">
@@ -560,7 +593,11 @@ $("footNote").textContent="";
     const best=wins.length?Math.min.apply(null,wins.map(r=>r.elapsed_s||9999)):null;
     let streak=0;const daySet=new Set(recs.map(r=>String(r.ts||"").slice(0,10)));let d=new Date();
     for(let k=0;k<365;k++){const s=d.toLocaleDateString("sv-SE");if(daySet.has(s)){streak++;d.setDate(d.getDate()-1)}else if(k===0){d.setDate(d.getDate()-1)}else break}
-    const stall=JSON.parse(localStorage.getItem("zhaodan-stall")||"{\"stars\":0}");if(stall.stars)document.getElementById("homeStats").textContent="🏪 我的摊位 ⭐"+stall.stars+" · "+(stall.stars>=30?"金招牌摊":stall.stars>=15?"红棚摊":stall.stars>=5?"绿棚摊":"露天摊")+"  ";if(recs.length)document.getElementById("homeStats").textContent+="🔥 连续挑战 "+streak+" 天 · 🏅 共 "+days+" 天"+(best?" · 最佳用时 "+Math.round(best)+" 秒":"")+" · 菜篮图鉴 "+col.length+" 款";
+    const stall=JSON.parse(localStorage.getItem("zhaodan-stall")||"{\"stars\":0}");
+    document.getElementById("homePlaques").innerHTML=
+      '<div class="plaque">🏪 我的摊位<b>'+(stall.stars>=30?"金招牌摊":stall.stars>=15?"红棚摊":stall.stars>=5?"绿棚摊":"露天摊")+'</b>⭐ '+stall.stars+'</div>'+
+      '<div class="plaque">🔥 连续挑战<b>'+streak+' 天</b>共 '+days+' 天</div>'+
+      '<div class="plaque">⏱️ 最佳用时<b>'+(best?Math.round(best)+" 秒":"—")+'</b>菜篮图鉴 '+col.length+' 款</div>';
   }catch(e){}
 })();
 </script>
