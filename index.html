@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>照单买菜 · 试玩版</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f3efe4;color:#2b2620}
+.wrap{max-width:480px;margin:0 auto;padding:12px 12px 32px}
+h1{font-size:22px;margin:6px 0 2px;text-align:center}
+.sub{text-align:center;color:#8a7f6a;font-size:13px;margin-bottom:10px}
+.card{background:#fffdf7;border:1px solid #e5dcc4;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(90,70,30,.08)}
+.rule{font-size:16px;line-height:1.6;text-align:center}
+.rule b{color:#c0392b}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
+.primary{display:block;width:100%;padding:15px;font-size:18px;font-weight:700;background:#2e9e5b;color:#fff;margin-top:12px}
+.primary:active{background:#25854c}
+.ghost{display:block;width:100%;padding:12px;font-size:15px;background:#efe8d5;color:#5b5142;margin-top:8px}
+.topbar{display:flex;justify-content:space-between;font-size:14px;color:#5b5142;margin-bottom:8px}
+.topbar b{color:#2b2620;font-size:16px}
+.list-title{font-size:14px;color:#8a7f6a;margin-bottom:6px}
+.list{display:flex;flex-wrap:wrap;gap:8px}
+.need{display:flex;align-items:center;gap:5px;background:#f6f0dd;border:1.5px solid #e0d3ab;border-radius:999px;padding:5px 11px 5px 7px;font-size:16px}
+.need .ic{font-size:22px}
+.need.done{background:#e2f3e7;border-color:#2e9e5b;color:#1e7a43}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.cell{background:#fff;border:1.5px solid #e8e0c8;border-radius:12px;padding:8px 2px 6px;text-align:center;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.cell .ic{font-size:32px;line-height:1.1}
+.cell .nm{font-size:14px;font-weight:600}
+.cell:active{transform:scale(.96)}
+.cell.gone{visibility:hidden}
+.cell.hint{border-color:#e74c3c;box-shadow:0 0 0 3px rgba(231,76,60,.35)}
+.tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+.tool{padding:11px 2px;font-size:14px;font-weight:700;background:#fdf3d8;border:1.5px solid #ecd28a;color:#7a5c00}
+.tool:disabled{opacity:.45}
+.tool small{display:block;font-size:11px;font-weight:400;color:#a8894a}
+.basket-title{font-size:14px;color:#8a7f6a;margin-bottom:6px}
+.basket{display:flex;flex-wrap:wrap;gap:6px;min-height:46px}
+.slot{width:44px;height:44px;border:1.5px dashed #cfc3a0;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;background:#fbf7ea;position:relative}
+.slot.filled{border-style:solid;border-color:#b9a96f;background:#fff}
+.slot.wrong{border-color:#e74c3c;background:#fdecea}
+.slot.wrong::after{content:"✕";position:absolute;right:-3px;top:-9px;color:#e74c3c;font-size:15px;font-weight:900}
+.toast{min-height:24px;text-align:center;font-size:15px;font-weight:600;margin:6px 0}
+.toast.bad{color:#c0392b}.toast.good{color:#1e7a43}
+.modal{position:fixed;inset:0;background:rgba(40,32,18,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:9}
+.modal.show{display:flex}
+.sheet{background:#fffdf7;border-radius:18px;padding:22px 18px;max-width:420px;width:100%;text-align:center;max-height:92vh;overflow:auto}
+.sheet h2{margin:4px 0 8px;font-size:24px}
+.sheet .stats{font-size:16px;line-height:1.9;color:#5b5142}
+.sheet .stats b{color:#2b2620;font-size:19px}
+.q{margin:14px 0 4px;font-size:15px;font-weight:700;text-align:left}
+.opts{display:flex;gap:8px;margin-top:8px}
+.opt{flex:1;padding:11px 2px;font-size:14px;background:#efe8d5;color:#5b5142;font-weight:600}
+.opt.sel{background:#2e9e5b;color:#fff}
+.adbox{background:#222;color:#fff;border-radius:14px;padding:34px 12px;font-size:16px;line-height:1.8}
+.foot{font-size:12px;color:#a3987d;text-align:center;margin-top:14px;line-height:1.7}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title">🧺 照单买菜</h1>
+  <div class="sub" id="subtitle">今日清单 · 全国同题</div>
+
+  <div id="startScreen" class="card">
+    <div class="rule" id="ruleText">照着清单，从菜摊里<b>只买清单上的菜</b>，买齐就赢。<br>买错的菜<b>占篮子格、拿不出来</b>，篮子装满还没买齐就输。</div>
+    <button class="primary" id="startBtn">开始买菜</button>
+    <button class="ghost" id="practiceBtn">先练一局（不计时成绩）</button>
+    <div class="foot">试玩版：广告为模拟，不产生真实广告。<br>你的试玩数据只存在这台手机里，可在结算页导出。</div>
+  </div>
+
+  <div id="gameScreen" class="hidden">
+    <div class="topbar"><span id="dateLabel"></span><span>用时 <b id="timer">0</b> 秒</span><span>买错 <b id="wrongN">0</b></span></div>
+    <div class="card">
+      <div class="list-title" id="listTitle">今日清单（还差 <b id="leftN"></b> 份）</div>
+      <div class="list" id="needList"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div class="grid" id="grid"></div>
+    <div class="tools">
+      <button class="tool" id="hintBtn">💡 提示一下<small id="hintSub">看广告</small></button>
+      <button class="tool" id="addBtn">🧺 加两格<small>看广告</small></button>
+      <button class="tool" id="shuffleBtn">🔀 重排菜摊<small>看广告</small></button>
+    </div>
+    <div class="card">
+      <div class="basket-title">我的菜篮 <b id="basketN"></b> · 买错的菜也占格</div>
+      <div class="basket" id="basket"></div>
+    </div>
+  </div>
+  <div class="foot" id="footNote"></div>
+</div>
+
+<div class="modal" id="adModal"><div class="sheet">
+  <div class="adbox">📺 激励视频广告（试玩模拟）<br><span id="adCount">3</span> 秒后可领取<br><small style="color:#bbb">正式版这里是真实广告，计时已暂停</small></div>
+  <button class="primary hidden" id="adClaim">领取奖励</button>
+  <button class="ghost" id="adCancel">放弃奖励</button>
+</div></div>
+
+<div class="modal" id="endModal"><div class="sheet">
+  <h2 id="endTitle"></h2>
+  <div class="stats" id="endStats"></div>
+  <div id="survey">
+    <div class="q">1. 还想再来一局吗？</div>
+    <div class="opts" data-q="again"><button class="opt" data-v="yes">想</button><button class="opt" data-v="no">不想</button></div>
+    <div class="q">2. 愿意发给朋友比一比吗？</div>
+    <div class="opts" data-q="shareWill"><button class="opt" data-v="yes">愿意</button><button class="opt" data-v="no">不愿意</button></div>
+    <div class="q" id="wrongQ">3. 刚才买错，主要是因为？</div>
+    <div class="opts" data-q="wrongWhy"><button class="opt" data-v="nocheck">没核对清单</button><button class="opt" data-v="misread">看错图标</button><button class="opt" data-v="slip">手滑</button></div>
+  </div>
+  <button class="primary" id="againBtn">再来一局</button>
+  <button class="ghost" id="shareBtn">📋 复制战绩，发给朋友挑战</button>
+  <button class="ghost" id="copyDataBtn">📋 复制试玩数据，发回给邀请人</button>
+  <button class="ghost" id="exportBtn">导出试玩数据（CSV）</button>
+</div></div>
+
+<script>
+/*__CORE_START__*/
+const ITEMS=[
+ {n:"西兰花",i:"🥦",f:"蔬菜"},{n:"胡萝卜",i:"🥕",f:"根茎"},{n:"玉米",i:"🌽",f:"蔬菜"},{n:"茄子",i:"🍆",f:"蔬菜"},
+ {n:"番茄",i:"🍅",f:"蔬菜"},{n:"土豆",i:"🥔",f:"根茎"},{n:"洋葱",i:"🧅",f:"根茎"},{n:"大蒜",i:"🧄",f:"根茎"},
+ {n:"辣椒",i:"🌶️",f:"蔬菜"},{n:"黄瓜",i:"🥒",f:"蔬菜"},{n:"红薯",i:"🍠",f:"根茎"},{n:"花生",i:"🥜",f:"坚果"},
+ {n:"板栗",i:"🌰",f:"坚果"},{n:"蘑菇",i:"🍄",f:"菌菇"},{n:"牛油果",i:"🥑",f:"水果"},{n:"柠檬",i:"🍋",f:"水果"},
+ {n:"苹果",i:"🍎",f:"水果"},{n:"香蕉",i:"🍌",f:"水果"},{n:"葡萄",i:"🍇",f:"水果"},{n:"西瓜",i:"🍉",f:"水果"},
+ {n:"桃子",i:"🍑",f:"水果"},{n:"梨",i:"🍐",f:"水果"},{n:"菠萝",i:"🍍",f:"水果"},{n:"芒果",i:"🥭",f:"水果"},
+ {n:"草莓",i:"🍓",f:"水果"},{n:"樱桃",i:"🍒",f:"水果"},{n:"鸡蛋",i:"🥚",f:"蛋奶"},{n:"牛奶",i:"🥛",f:"蛋奶"},
+ {n:"面包",i:"🍞",f:"主食"},{n:"奶酪",i:"🧀",f:"蛋奶"}
+];
+function hashSeed(s){let h=2166136261;for(let k=0;k<s.length;k++){h^=s.charCodeAt(k);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffled(arr,r){const a=arr.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+/* 关卡生成：构造即可解——摊面必含清单全部份数；干扰优先同家族（逻辑像），图标互不重复 */
+function genLevel(seedStr,level){
+  const r=rng(hashSeed(seedStr+"|"+level));
+  const kinds=level===1?4:(level===2?5:6);
+  const gridN=level===1?25:(level===2?30:35);
+  const slack=level===1?4:(level===2?3:2);
+  const pool=shuffled(ITEMS,r);
+  const needs=pool.slice(0,kinds).map(it=>({item:it,need:(r()<0.45?2:1),got:0}));
+  const needTotal=needs.reduce((s,x)=>s+x.need,0);
+  const needNames=new Set(needs.map(x=>x.item.n));
+  const needFams=new Set(needs.map(x=>x.item.f));
+  const rest=pool.slice(kinds);
+  const sameFam=rest.filter(it=>needFams.has(it.f));
+  const otherFam=rest.filter(it=>!needFams.has(it.f));
+  const distractors=shuffled(sameFam,r).concat(shuffled(otherFam,r));
+  const cells=[];
+  needs.forEach(x=>{for(let k=0;k<x.need;k++)cells.push(x.item)});
+  let di=0;
+  while(cells.length<gridN){cells.push(distractors[di%distractors.length]);di++}
+  return{needs:needs,cells:shuffled(cells,r),capacity:needTotal+slack,needTotal:needTotal,needNames:needNames};
+}
+/*__CORE_END__*/
+
+const params=new URLSearchParams(location.search);
+const variant=params.get("v")==="prep"?"prep":"buy";
+const tester=params.get("t")||"";
+if(variant==="prep"){
+  document.getElementById("title").textContent="🍳 照单备菜";
+  document.title="照单备菜 · 试玩版";
+  document.getElementById("ruleText").innerHTML="照着菜谱单，从食材摊里<b>只拿菜谱要的食材</b>，拿齐就开火。<br>拿错的食材<b>占篮子格、拿不出来</b>，篮子装满还没拿齐就失败。";
+  document.getElementById("startBtn").textContent="开始备菜";
+}
+const todayStr=new Date().toLocaleDateString("sv-SE");
+let G=null,timerInt=null,adCb=null;
+const $=id=>document.getElementById(id);
+
+function newGame(mode){
+  const level=mode==="daily"?1:((G&&G.mode==="practice")?Math.min(3,G.level+ (G.won?1:0)):1);
+  const seedStr=mode==="daily"?todayStr:("practice-"+Date.now());
+  const lv=genLevel(seedStr,level);
+  G={mode:mode,level:level,seed:seedStr,needs:lv.needs,cells:lv.cells.map(it=>({item:it,gone:false})),
+     capacity:lv.capacity,needTotal:lv.needTotal,basket:[],wrong:0,wrongKinds:[],ads:0,hintUsed:false,
+     startAt:null,firstClickMs:null,elapsed:0,paused:false,over:false,won:false,survey:{},shareClicked:false};
+  $("startScreen").classList.add("hidden");$("gameScreen").classList.remove("hidden");
+  $("endModal").classList.remove("show");
+  $("dateLabel").textContent=(mode==="daily"?todayStr+" 今日单":"练习局")+" · 第"+level+"关";
+  $("hintSub").textContent=level===1?"免费一次":"看广告";
+  $("hintBtn").disabled=false;$("addBtn").disabled=false;$("shuffleBtn").disabled=false;
+  setToast("","");
+  render();
+  G.startAt=Date.now();G.elapsed=0;
+  clearInterval(timerInt);
+  timerInt=setInterval(()=>{if(!G.paused&&!G.over){G.elapsed=(Date.now()-G.startAt)/1000;$("timer").textContent=Math.floor(G.elapsed)}},200);
+}
+function leftTotal(){return G.needs.reduce((s,x)=>s+(x.need-x.got),0)}
+function render(){
+  $("needList").innerHTML=G.needs.map(x=>
+    `<span class="need ${x.got>=x.need?"done":""}"><span class="ic">${x.item.i}</span>${x.item.n} ${x.got}/${x.need}${x.got>=x.need?" ✓":""}</span>`).join("");
+  $("leftN").textContent=leftTotal();
+  $("wrongN").textContent=G.wrong;
+  $("grid").innerHTML=G.cells.map((c,idx)=>
+    `<button class="cell ${c.gone?"gone":""}" data-idx="${idx}"><span class="ic">${c.item.i}</span><span class="nm">${c.item.n}</span></button>`).join("");
+  document.querySelectorAll(".cell").forEach(el=>el.onclick=()=>pick(+el.dataset.idx));
+  let slots="";
+  for(let k=0;k<G.capacity;k++){
+    const b=G.basket[k];
+    slots+=b?`<span class="slot filled ${b.wrong?"wrong":""}">${b.item.i}</span>`:`<span class="slot"></span>`;
+  }
+  $("basket").innerHTML=slots;
+  $("basketN").textContent=G.basket.length+"/"+G.capacity+"格";
+}
+function setToast(t,cls){const el=$("toast");el.textContent=t;el.className="toast "+(cls||"")}
+function pick(idx){
+  if(G.over||G.paused)return;
+  const c=G.cells[idx];if(c.gone)return;
+  if(G.firstClickMs===null)G.firstClickMs=Date.now()-G.startAt;
+  c.gone=true;
+  const need=G.needs.find(x=>x.item.n===c.item.n&&x.got<x.need);
+  if(need){
+    need.got++;G.basket.push({item:c.item,wrong:false});
+    setToast(c.item.n+" 买对了 ✓","good");
+  }else{
+    const onList=G.needs.some(x=>x.item.n===c.item.n);
+    const sameFam=G.needs.some(x=>x.item.f===c.item.f);
+    G.wrongKinds.push(onList?"overbuy":(sameFam?"same_family":"unrelated"));
+    G.wrong++;G.basket.push({item:c.item,wrong:true});
+    setToast(onList?("清单上"+c.item.n+"已经买够了，占了一格"):("清单上没有「"+c.item.n+"」，占了一格"),"bad");
+  }
+  render();
+  if(leftTotal()===0)return endGame(true);
+  if(G.basket.length>=G.capacity)return endGame(false);
+}
+function showAd(cb){
+  G.paused=true;adCb=cb;
+  $("adModal").classList.add("show");$("adClaim").classList.add("hidden");
+  let n=3;$("adCount").textContent=n;
+  const iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);$("adCount").textContent="0";$("adClaim").classList.remove("hidden")}else $("adCount").textContent=n},1000);
+  $("adClaim").onclick=()=>{closeAd();G.ads++;cb&&cb()};
+  $("adCancel").onclick=()=>closeAd();
+  function closeAd(){$("adModal").classList.remove("show");G.paused=false;G.startAt=Date.now()-G.elapsed*1000}
+}
+$("hintBtn").onclick=()=>{
+  if(G.over)return;
+  const doHint=()=>{
+    const target=G.needs.find(x=>x.got<x.need);
+    const idx=G.cells.findIndex(c=>!c.gone&&c.item.n===target.item.n);
+    render();
+    const el=document.querySelector(`.cell[data-idx="${idx}"]`);
+    if(el)el.classList.add("hint");
+    setToast("清单还差「"+target.item.n+"」，已框出","good");
+    $("hintBtn").disabled=true;
+  };
+  if(G.level===1&&!G.hintUsed){G.hintUsed=true;doHint()}else showAd(doHint);
+};
+$("addBtn").onclick=()=>{if(!G.over)showAd(()=>{G.capacity+=2;render();setToast("篮子加了两格","good")})};
+$("shuffleBtn").onclick=()=>{
+  if(G.over)return;
+  showAd(()=>{
+    const alive=G.cells.filter(c=>!c.gone),dead=G.cells.filter(c=>c.gone);
+    const r=rng(hashSeed("shuffle-"+Date.now()));
+    G.cells=shuffled(alive,r).concat(dead);
+    render();setToast("菜摊重排完成","good");
+  });
+};
+function endGame(won){
+  G.over=true;G.won=won;clearInterval(timerInt);
+  G.elapsed=(Date.now()-G.startAt)/1000;
+  saveRecord();
+  $("endTitle").textContent=won?"🎉 买齐啦！":"🧺 篮子装满啦";
+  $("endStats").innerHTML=(won?"":"还差 <b>"+leftTotal()+"</b> 份没买齐<br>")+
+    "用时 <b>"+Math.round(G.elapsed)+"</b> 秒 · 买错 <b>"+G.wrong+"</b> 次 · 看广告 <b>"+G.ads+"</b> 次"+
+    (won&&G.wrong===0?"<br>🏆 完美照单，一样没买错":"");
+  $("wrongQ").style.display=G.wrong>0?"":"none";
+  document.querySelector('[data-q="wrongWhy"]').style.display=G.wrong>0?"flex":"none";
+  document.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel"));
+  $("againBtn").textContent=won?"再来一局":"看广告续买（加2格）";
+  $("endModal").classList.add("show");
+}
+document.querySelectorAll(".opts").forEach(box=>{
+  box.querySelectorAll(".opt").forEach(btn=>btn.onclick=()=>{
+    box.querySelectorAll(".opt").forEach(b=>b.classList.remove("sel"));
+    btn.classList.add("sel");
+    G.survey[box.dataset.q]=btn.dataset.v;
+    saveRecord(true);
+  });
+});
+$("againBtn").onclick=()=>{
+  if(!G.won&&!G.rescued){
+    G.rescued=true;$("endModal").classList.remove("show");
+    showAd(()=>{G.capacity+=2;G.over=false;render();
+      G.startAt=Date.now()-G.elapsed*1000;
+      timerInt=setInterval(()=>{if(!G.paused&&!G.over){G.elapsed=(Date.now()-G.startAt)/1000;$("timer").textContent=Math.floor(G.elapsed)}},200);
+      setToast("加了两格，继续买","good")});
+  }else newGame("practice");
+};
+$("shareBtn").onclick=async()=>{
+  G.shareClicked=true;saveRecord(true);
+  const txt=`🧺照单买菜 ${todayStr}：${G.won?"买齐啦":"差"+leftTotal()+"份"}，用时${Math.round(G.elapsed)}秒，买错${G.wrong}次。你来试试能不能比我快？`;
+  try{await navigator.clipboard.writeText(txt);$("shareBtn").textContent="✓ 已复制，去微信粘贴给朋友"}
+  catch(e){prompt("复制这段发给朋友：",txt)}
+};
+function saveRecord(update){
+  const rec={ts:new Date().toISOString(),tester:tester,variant:variant,mode:G.mode,level:G.level,seed:G.seed,
+    won:G.won,elapsed_s:Math.round(G.elapsed*10)/10,first_click_ms:G.firstClickMs,wrong:G.wrong,
+    wrong_kinds:G.wrongKinds.join("|"),ads:G.ads,share_clicked:G.shareClicked?1:0,
+    again:G.survey.again||"",share_will:G.survey.shareWill||"",wrong_why:G.survey.wrongWhy||""};
+  let all=[];try{all=JSON.parse(localStorage.getItem("zhaodan_records")||"[]")}catch(e){}
+  if(update&&all.length)all[all.length-1]=rec;else all.push(rec);
+  localStorage.setItem("zhaodan_records",JSON.stringify(all));
+}
+$("copyDataBtn").onclick=async()=>{
+  let all=[];try{all=JSON.parse(localStorage.getItem("zhaodan_records")||"[]")}catch(e){}
+  const txt="照单买菜试玩数据："+JSON.stringify(all);
+  try{await navigator.clipboard.writeText(txt);$("copyDataBtn").textContent="✓ 已复制，粘贴发回给邀请人"}
+  catch(e){prompt("复制这段发回给邀请人：",txt)}
+};
+$("exportBtn").onclick=()=>{
+  let all=[];try{all=JSON.parse(localStorage.getItem("zhaodan_records")||"[]")}catch(e){}
+  if(!all.length){alert("还没有试玩记录");return}
+  const cols=Object.keys(all[0]);
+  const csv=cols.join(",")+"\n"+all.map(r=>cols.map(c=>`"${String(r[c]??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
+  a.download="照单买菜试玩数据.csv";a.click();
+};
+$("startBtn").onclick=()=>newGame("daily");
+$("practiceBtn").onclick=()=>newGame("practice");
+$("footNote").textContent="试玩编号："+(tester||"未编号")+" · 版本："+(variant==="prep"?"备菜":"买菜");
+</script>
+</body>
+</html>
